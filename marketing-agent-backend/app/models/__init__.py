@@ -1,8 +1,12 @@
 from app.models.approval_queue import ApprovalQueue, ApprovalStatus
 from app.models.audit_log import AuditLog
 from app.models.audit_run import AuditRun
+from app.models.blog_draft import BlogDraft
 from app.models.client import Client
 from app.models.conversation import Conversation
+from app.models.google_audit import GoogleAudit
+from app.models.instagram_audit import InstagramAudit
+from app.models.reddit_post import RedditPost
 from app.models.support_config import SupportConfig
 from app.models.website import Website
 
@@ -15,4 +19,8 @@ __all__ = [
     "AuditRun",
     "Conversation",
     "SupportConfig",
+    "BlogDraft",
+    "RedditPost",
+    "GoogleAudit",
+    "InstagramAudit",
 ]

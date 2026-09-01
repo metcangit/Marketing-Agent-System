@@ -17,6 +17,10 @@ class Website(Base):
     cms_type: Mapped[str] = mapped_column(String(50), nullable=False)
     wp_username: Mapped[str | None] = mapped_column(String(255), nullable=True)
     wp_app_password_encrypted: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    access_token_encrypted: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    connection_status: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="disconnected"
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )

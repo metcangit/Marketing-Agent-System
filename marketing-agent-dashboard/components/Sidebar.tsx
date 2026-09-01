@@ -1,41 +1,36 @@
-"use client";
+import { Suspense } from "react";
+import { prisma } from "@/lib/prisma";
+import SidebarNav from "./SidebarNav";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+export default async function Sidebar() {
+  const websites = await prisma.website.findMany({
+    orderBy: { created_at: "desc" },
+    select: {
+      id: true,
+      url: true,
+      client: { select: { name: true } },
+      audit_runs: {
+        orderBy: { started_at: "desc" },
+        take: 1,
+        select: { id: true },
+      },
+    },
+  });
 
-const NAV_ITEMS = [
-  { href: "/approvals", label: "Approvals" },
-  { href: "/audit-log", label: "Audit Log" },
-];
+  const mappedWebsites = websites.map((website) => ({
+    id: website.id,
+    url: website.url,
+    clientName: website.client.name,
+    latestAuditId: website.audit_runs[0]?.id ?? null,
+  }));
 
-export default function Sidebar() {
-  const pathname = usePathname();
-
+  // SidebarNav uses useSearchParams() (for the ?view= query-param nav state),
+  // and this sidebar renders in the root layout - on every page, including
+  // Next's auto-generated /_not-found. Without a Suspense boundary here,
+  // `next build` fails prerendering that page.
   return (
-    <aside className="flex h-screen w-56 shrink-0 flex-col border-r border-neutral-200 bg-neutral-50">
-      <div className="px-5 py-5">
-        <span className="text-sm font-semibold tracking-tight text-neutral-900">
-          Marketing Agent
-        </span>
-      </div>
-      <nav className="flex flex-col gap-0.5 px-3">
-        {NAV_ITEMS.map((item) => {
-          const isActive = pathname?.startsWith(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                isActive
-                  ? "bg-neutral-900 text-white"
-                  : "text-neutral-600 hover:bg-neutral-200 hover:text-neutral-900"
-              }`}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
-    </aside>
+    <Suspense fallback={<aside className="h-screen w-64 shrink-0 border-r border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950" />}>
+      <SidebarNav websites={mappedWebsites} />
+    </Suspense>
   );
 }

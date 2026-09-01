@@ -1,0 +1,36 @@
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import BlogWorkspace from "./BlogWorkspace";
+
+export const dynamic = "force-dynamic";
+
+export default async function WebsiteBlogPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const websiteId = Number(id);
+  if (!Number.isInteger(websiteId)) {
+    notFound();
+  }
+
+  const website = await prisma.website.findUnique({ where: { id: websiteId } });
+  if (!website) {
+    notFound();
+  }
+
+  const drafts = await prisma.blogDraft.findMany({
+    where: { website_id: websiteId },
+    orderBy: { created_at: "desc" },
+  });
+
+  return (
+    <BlogWorkspace
+      websiteId={websiteId}
+      websiteUrl={website.url}
+      connectionStatus={website.connection_status}
+      initialDrafts={JSON.parse(JSON.stringify(drafts))}
+    />
+  );
+}

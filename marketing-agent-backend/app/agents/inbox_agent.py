@@ -1,21 +1,13 @@
-import anthropic
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from app.agents.base import BaseAgent
-from app.config import settings
 from app.db import SessionLocal
+from app.integrations import llm_client
 from app.models import Conversation, SupportConfig
 
-MODEL = "claude-opus-5"
 HISTORY_LIMIT = 20
 DEFAULT_CONFIDENCE_THRESHOLD = 0.8
-
-_client = (
-    anthropic.AsyncAnthropic(api_key=settings.anthropic_api_key)
-    if settings.anthropic_api_key
-    else anthropic.AsyncAnthropic()
-)
 
 
 class IntentClassification(BaseModel):
@@ -93,17 +85,16 @@ class InboxAgent(BaseAgent):
             db.close()
 
     async def _classify(self, messages: list[dict]) -> IntentClassification:
-        response = await _client.messages.parse(
-            model=MODEL,
-            max_tokens=512,
+        result, _ = await llm_client.parse(
             system=(
                 "You are analyzing an inbound message to a business's WhatsApp/Instagram "
                 "inbox. Given the conversation so far, classify the most recent user message."
             ),
             messages=messages,
             output_format=IntentClassification,
+            max_tokens=512,
         )
-        return response.parsed_output
+        return result
 
     async def _draft_reply(
         self, messages: list[dict], support_config: SupportConfig | None
@@ -122,10 +113,8 @@ class InboxAgent(BaseAgent):
                 f"KNOWLEDGE BASE:\n{support_config.knowledge_base_doc}"
             )
 
-        response = await _client.messages.create(
-            model=MODEL,
-            max_tokens=1024,
+        return await llm_client.create_text(
             system="\n\n".join(system_parts),
             messages=messages,
+            max_tokens=1024,
         )
-        return next(block.text for block in response.content if block.type == "text")

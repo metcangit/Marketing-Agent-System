@@ -1,6 +1,19 @@
-from fastapi import FastAPI
+from pathlib import Path
 
-from app.routers import health, internal, websites
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+
+from app.config import settings
+from app.routers import (
+    audits,
+    blog_drafts,
+    google_audits,
+    health,
+    instagram_audits,
+    internal,
+    reddit_posts,
+    websites,
+)
 from app.webhooks import instagram, whatsapp
 
 app = FastAPI(title="Marketing Agent Backend")
@@ -8,5 +21,15 @@ app = FastAPI(title="Marketing Agent Backend")
 app.include_router(health.router)
 app.include_router(internal.router)
 app.include_router(websites.router)
+app.include_router(websites.api_router)
+app.include_router(audits.router)
+app.include_router(blog_drafts.router)
+app.include_router(reddit_posts.router)
+app.include_router(google_audits.router)
+app.include_router(instagram_audits.router)
 app.include_router(whatsapp.router)
 app.include_router(instagram.router)
+
+_image_dir = Path(settings.generated_image_dir)
+_image_dir.mkdir(parents=True, exist_ok=True)
+app.mount("/generated-images", StaticFiles(directory=_image_dir), name="generated-images")

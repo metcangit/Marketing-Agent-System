@@ -18,6 +18,7 @@ class AuditRun(Base):
     score: Mapped[float | None] = mapped_column(Float, nullable=True)
     issues_json: Mapped[dict | list | None] = mapped_column(JSONB, nullable=True)
     competitor_gaps_json: Mapped[dict | list | None] = mapped_column(JSONB, nullable=True)
+    reddit_json: Mapped[dict | list | None] = mapped_column(JSONB, nullable=True)
     started_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )

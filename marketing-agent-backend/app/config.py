@@ -19,7 +19,17 @@ class Settings(BaseSettings):
     instagram_app_secret: str | None = None
     instagram_verify_token: str | None = None
 
-    anthropic_api_key: str | None = None
+    reddit_client_id: str | None = None
+    reddit_client_secret: str | None = None
+    reddit_user_agent: str = "marketing-agent-backend/0.1 (site audit bot)"
+
+    # OpenAI powers all text generation (InboxAgent, PostCreatorAgent,
+    # PostReplyAgent, BlogWriterAgent) and blog featured images.
+    openai_api_key: str | None = None
+    openai_text_model: str = "gpt-5.5"
+    openai_image_model: str = "gpt-image-1"  # dall-e-3 is not available on this account
+
+    generated_image_dir: str = "storage/generated-images"
 
 
 settings = Settings()
