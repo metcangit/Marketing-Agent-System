@@ -1,9 +1,7 @@
-from pathlib import Path
-
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from app.config import settings
+from app.integrations.media_store import image_dir
 from app.routers import (
     audits,
     blog_drafts,
@@ -12,6 +10,8 @@ from app.routers import (
     instagram_audits,
     internal,
     reddit_posts,
+    shipments,
+    twitter_posts,
     websites,
 )
 from app.webhooks import instagram, whatsapp
@@ -27,9 +27,11 @@ app.include_router(blog_drafts.router)
 app.include_router(reddit_posts.router)
 app.include_router(google_audits.router)
 app.include_router(instagram_audits.router)
+app.include_router(twitter_posts.router)
+app.include_router(shipments.router)
 app.include_router(whatsapp.router)
 app.include_router(instagram.router)
 
-_image_dir = Path(settings.generated_image_dir)
+_image_dir = image_dir()
 _image_dir.mkdir(parents=True, exist_ok=True)
 app.mount("/generated-images", StaticFiles(directory=_image_dir), name="generated-images")

@@ -1,8 +1,12 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", env_file_encoding="utf-8")
 
     database_url: str = "postgresql+psycopg2://postgres:postgres@localhost:5432/marketing_agent"
     fernet_key: str
@@ -22,6 +26,24 @@ class Settings(BaseSettings):
     reddit_client_id: str | None = None
     reddit_client_secret: str | None = None
     reddit_user_agent: str = "marketing-agent-backend/0.1 (site audit bot)"
+
+    # X (Twitter) API v2. Bearer token covers the read-only endpoints TwitterAgent
+    # uses (search, mentions, post lookup); the four OAuth 1.0a user-context
+    # credentials cover the write endpoints (posting replies, reading/sending DMs).
+    # See app/integrations/twitter_client.py - validated via is_read_configured()/
+    # is_write_configured(), not just at call time.
+    x_bearer_token: str | None = None
+    x_api_key: str | None = None
+    x_api_secret: str | None = None
+    x_access_token: str | None = None
+    x_access_token_secret: str | None = None
+
+    # Optional real provider override. Without it, the local sample API is used.
+    # Provider URLs must include {awb}.
+    shipment_tracking_api_url: str | None = None
+    shipment_tracking_api_key: str | None = None
+    shipment_tracking_auth_header: str = "Authorization"
+    shipment_tracking_auth_scheme: str = "Bearer"
 
     # OpenAI powers all text generation (InboxAgent, PostCreatorAgent,
     # PostReplyAgent, BlogWriterAgent) and blog featured images.

@@ -4,7 +4,7 @@ import re
 import uuid
 from pathlib import Path
 
-from app.config import settings
+from app.config import BACKEND_DIR, settings
 
 STATIC_MOUNT_PATH = "/generated-images"
 
@@ -13,8 +13,15 @@ def _slugify(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-") or "image"
 
 
+def image_dir() -> Path:
+    configured = Path(settings.generated_image_dir)
+    if configured.is_absolute():
+        return configured.resolve()
+    return (BACKEND_DIR / configured).resolve()
+
+
 def save_image(image_bytes: bytes, title: str) -> dict:
-    base_dir = Path(settings.generated_image_dir).resolve()
+    base_dir = image_dir()
     base_dir.mkdir(parents=True, exist_ok=True)
 
     filename = f"{_slugify(title)}-{uuid.uuid4().hex[:8]}.png"
@@ -34,7 +41,7 @@ def read_image_base64(url: str) -> str | None:
     if not url.startswith(STATIC_MOUNT_PATH):
         return None
     filename = url.rsplit("/", 1)[-1]
-    path = Path(settings.generated_image_dir).resolve() / filename
+    path = image_dir() / filename
     if not path.is_file():
         return None
     return base64.b64encode(path.read_bytes()).decode("ascii")

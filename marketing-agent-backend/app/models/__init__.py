@@ -8,6 +8,8 @@ from app.models.google_audit import GoogleAudit
 from app.models.instagram_audit import InstagramAudit
 from app.models.reddit_post import RedditPost
 from app.models.support_config import SupportConfig
+from app.models.twitter_post import TwitterPost
+from app.models.twitter_activity import TwitterActivity
 from app.models.website import Website
 
 __all__ = [
@@ -23,4 +25,6 @@ __all__ = [
     "RedditPost",
     "GoogleAudit",
     "InstagramAudit",
+    "TwitterPost",
+    "TwitterActivity",
 ]

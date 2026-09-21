@@ -140,39 +140,79 @@ class InstagramAuditAgent(BaseAgent):
 
         posts: list[dict] = []
         comments: list[dict] = []
-        for post in monthly_posts:
+        for post in raw_posts:
             caption = post.get("caption") or ""
+            in_audit_period = self._in_period(post.get("timestamp"), period)
+            children = post.get("children", {}).get("data", [])
+            preview_url = (
+                post.get("thumbnail_url")
+                or post.get("media_url")
+                or next(
+                    (
+                        child.get("thumbnail_url") or child.get("media_url")
+                        for child in children
+                        if child.get("thumbnail_url") or child.get("media_url")
+                    ),
+                    None,
+                )
+            )
             posts.append(
                 {
                     "id": post.get("id"),
                     "caption": caption,
                     "permalink": post.get("permalink"),
                     "media_type": post.get("media_type"),
+                    "media_url": post.get("media_url"),
+                    "thumbnail_url": post.get("thumbnail_url"),
+                    "preview_url": preview_url,
+                    "children": children,
                     "timestamp": post.get("timestamp"),
                     "like_count": post.get("like_count", 0),
                     "comments_count": post.get("comments_count", 0),
                     "caption_length": len(caption.strip()),
                     "needs_caption_work": len(caption.strip()) < 80,
+                    "in_audit_period": in_audit_period,
                 }
             )
             try:
                 raw_comments = await instagram_client.fetch_media_comments(post["id"], limit=12)
             except (RuntimeError, httpx.HTTPError, ValueError):
-                issues.append(
-                    {
-                        "type": "comments_unavailable",
-                        "severity": "medium",
-                        "detail": f"Could not fetch comments for media {post.get('id')}.",
-                    }
-                )
+                if in_audit_period:
+                    issues.append(
+                        {
+                            "type": "comments_unavailable",
+                            "severity": "medium",
+                            "detail": f"Could not fetch comments for media {post.get('id')}.",
+                        }
+                    )
                 continue
-            monthly_comments = [
-                comment for comment in raw_comments if self._in_period(comment.get("timestamp"), period)
-            ]
-            comments.extend(await self._classify_comments(monthly_comments, post))
+            comments.extend(self._format_comments(raw_comments, post))
 
         messages = await self._fetch_messages(account_id, issues, period)
         return account, posts, comments, messages, issues
+
+    def _format_comments(self, raw_comments: list[dict], post: dict) -> list[dict]:
+        result: list[dict] = []
+        for comment in raw_comments:
+            text = comment.get("text") or ""
+            lower = text.lower()
+            flagged = any(term in lower for term in TOXIC_TERMS | NEGATIVE_TERMS)
+            result.append(
+                {
+                    "id": comment.get("id"),
+                    "post_id": post.get("id"),
+                    "post_permalink": post.get("permalink"),
+                    "username": comment.get("username"),
+                    "text": text,
+                    "timestamp": comment.get("timestamp"),
+                    "like_count": comment.get("like_count", 0),
+                    "hidden": comment.get("hidden"),
+                    "flagged": flagged,
+                    "reason": "Potentially harmful, spammy, or negative language." if flagged else None,
+                    "suggested_reply": self._suggest_reply_fallback(text),
+                }
+            )
+        return result
 
     async def _fetch_messages(self, account_id: str, issues: list[dict], period: dict) -> list[dict]:
         try:
@@ -296,6 +336,9 @@ class InstagramAuditAgent(BaseAgent):
         score -= min(len(short_captions) * 6, 24)
         score -= min(len(flagged) * 8, 32)
         score -= min(len(unreplied) * 5, 20)
+        no_monthly_posts = any(issue["type"] == "no_monthly_posts" for issue in issues)
+        if no_monthly_posts:
+            score -= 35
         blocking_setup_issue = any(
             issue["type"] in {"instagram_account_missing", "instagram_account_invalid", "instagram_api_unavailable"}
             for issue in issues
@@ -314,15 +357,15 @@ class InstagramAuditAgent(BaseAgent):
             ]
         else:
             priority_actions = [
+                f"Publish consistently during {period['label']}; no posts were found for that month."
+                if no_monthly_posts
+                else "Recent posting volume is available for review.",
                 "Review and hide flagged comments before they damage trust."
                 if flagged
                 else "No high-risk comments found in the sampled posts.",
                 "Reply to DMs/questions that are waiting for a clear response."
                 if unreplied
                 else "Recent DMs do not show urgent unanswered questions.",
-                "Strengthen short captions with a hook, helpful body text, and a clear CTA."
-                if short_captions
-                else "Recent captions have enough context for a basic review.",
             ]
 
         return {

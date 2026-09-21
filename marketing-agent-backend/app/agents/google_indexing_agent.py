@@ -268,6 +268,21 @@ class GoogleIndexingAgent(BaseAgent):
                 )
                 response.raise_for_status()
                 data = response.json()
+        except httpx.HTTPStatusError as exc:
+            issues.append(
+                {
+                    "type": "site_search_failed",
+                    "severity": "low",
+                    "detail": f"Google site:{domain} search request failed: {self._google_error_detail(exc.response)}",
+                    "page": None,
+                }
+            )
+            return {
+                "configured": True,
+                "estimated_indexed_pages": None,
+                "sample_urls": [],
+                "note": "Estimated via Google's site: search operator, not Search Console data.",
+            }, issues
         except (httpx.HTTPError, ValueError):
             issues.append(
                 {
@@ -318,6 +333,31 @@ class GoogleIndexingAgent(BaseAgent):
             "sample_urls": sample_urls,
             "note": "Estimated via Google's site: search operator, not Search Console data.",
         }, issues
+
+    def _google_error_detail(self, response: httpx.Response) -> str:
+        try:
+            payload = response.json()
+        except ValueError:
+            return f"HTTP {response.status_code}."
+
+        error = payload.get("error") if isinstance(payload, dict) else None
+        if isinstance(error, dict):
+            message = error.get("message")
+            status = error.get("status")
+            reason = None
+            details = error.get("errors")
+            if isinstance(details, list) and details and isinstance(details[0], dict):
+                reason = details[0].get("reason")
+            parts = [f"HTTP {response.status_code}"]
+            if status:
+                parts.append(str(status))
+            if reason:
+                parts.append(f"reason={reason}")
+            if message:
+                parts.append(str(message))
+            return "; ".join(parts) + "."
+
+        return f"HTTP {response.status_code}."
 
     # ------------------------------------------------------------------
     # Per-page: canonical, noindex, title/meta-description search appearance

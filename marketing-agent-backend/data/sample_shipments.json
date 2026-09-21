@@ -1,0 +1,135 @@
+[
+  {
+    "awb_number": "79034111122",
+    "courier": "Blue Dart",
+    "status": "In transit",
+    "service": "Domestic Priority",
+    "origin": "Mumbai, Maharashtra",
+    "destination": "Pune, Maharashtra",
+    "booked_at": "2026-09-17T09:30:00+05:30",
+    "estimated_delivery": "2026-09-22",
+    "delivered_at": null,
+    "recipient": "A. Sharma",
+    "events": [
+      {"at": "2026-09-19T08:15:00+05:30", "location": "Mumbai Hub", "description": "Departed sorting facility"},
+      {"at": "2026-09-18T18:05:00+05:30", "location": "Mumbai Hub", "description": "Shipment processed"},
+      {"at": "2026-09-17T09:30:00+05:30", "location": "Mumbai", "description": "Shipment picked up"}
+    ]
+  },
+  {
+    "awb_number": "79034111041",
+    "courier": "Blue Dart",
+    "status": "Delivered",
+    "service": "Surface",
+    "origin": "Delhi",
+    "destination": "Jaipur, Rajasthan",
+    "booked_at": "2026-09-14T11:20:00+05:30",
+    "estimated_delivery": "2026-09-18",
+    "delivered_at": "2026-09-18T14:42:00+05:30",
+    "recipient": "R. Mehta",
+    "events": [
+      {"at": "2026-09-18T14:42:00+05:30", "location": "Jaipur", "description": "Delivered to recipient"},
+      {"at": "2026-09-18T09:10:00+05:30", "location": "Jaipur", "description": "Out for delivery"},
+      {"at": "2026-09-14T11:20:00+05:30", "location": "Delhi", "description": "Shipment picked up"}
+    ]
+  },
+  {
+    "awb_number": "79034111203",
+    "courier": "Blue Dart",
+    "status": "Out for delivery",
+    "service": "Domestic Priority",
+    "origin": "Bengaluru, Karnataka",
+    "destination": "Mysuru, Karnataka",
+    "booked_at": "2026-09-18T13:05:00+05:30",
+    "estimated_delivery": "2026-09-21",
+    "delivered_at": null,
+    "recipient": "S. Rao",
+    "events": [
+      {"at": "2026-09-21T08:25:00+05:30", "location": "Mysuru", "description": "Out for delivery"},
+      {"at": "2026-09-20T21:50:00+05:30", "location": "Mysuru", "description": "Arrived at delivery facility"},
+      {"at": "2026-09-18T13:05:00+05:30", "location": "Bengaluru", "description": "Shipment picked up"}
+    ]
+  },
+  {
+    "awb_number": "79034111314",
+    "courier": "Blue Dart",
+    "status": "Delivery delayed",
+    "service": "Air Express",
+    "origin": "Chennai, Tamil Nadu",
+    "destination": "Hyderabad, Telangana",
+    "booked_at": "2026-09-16T16:10:00+05:30",
+    "estimated_delivery": "2026-09-23",
+    "delivered_at": null,
+    "recipient": "K. Iyer",
+    "events": [
+      {"at": "2026-09-20T12:30:00+05:30", "location": "Hyderabad Hub", "description": "Delivery rescheduled due to operational delay"},
+      {"at": "2026-09-18T07:40:00+05:30", "location": "Hyderabad Hub", "description": "Shipment arrived"},
+      {"at": "2026-09-16T16:10:00+05:30", "location": "Chennai", "description": "Shipment picked up"}
+    ]
+  },
+  {
+    "awb_number": "79034111425",
+    "courier": "Blue Dart",
+    "status": "Pickup scheduled",
+    "service": "Surface",
+    "origin": "Ahmedabad, Gujarat",
+    "destination": "Surat, Gujarat",
+    "booked_at": "2026-09-20T10:00:00+05:30",
+    "estimated_delivery": "2026-09-24",
+    "delivered_at": null,
+    "recipient": "P. Patel",
+    "events": [
+      {"at": "2026-09-20T10:00:00+05:30", "location": "Ahmedabad", "description": "Pickup scheduled"}
+    ]
+  },
+  {
+    "awb_number": "79034111536",
+    "courier": "Blue Dart",
+    "status": "In transit",
+    "service": "Domestic Priority",
+    "origin": "Kolkata, West Bengal",
+    "destination": "Bhubaneswar, Odisha",
+    "booked_at": "2026-09-19T15:45:00+05:30",
+    "estimated_delivery": "2026-09-23",
+    "delivered_at": null,
+    "recipient": "M. Das",
+    "events": [
+      {"at": "2026-09-20T06:15:00+05:30", "location": "Kolkata Hub", "description": "Departed sorting facility"},
+      {"at": "2026-09-19T15:45:00+05:30", "location": "Kolkata", "description": "Shipment picked up"}
+    ]
+  },
+  {
+    "awb_number": "79034111647",
+    "courier": "Blue Dart",
+    "status": "Delivery attempted",
+    "service": "Domestic Priority",
+    "origin": "Lucknow, Uttar Pradesh",
+    "destination": "Kanpur, Uttar Pradesh",
+    "booked_at": "2026-09-17T12:20:00+05:30",
+    "estimated_delivery": "2026-09-22",
+    "delivered_at": null,
+    "recipient": "N. Singh",
+    "events": [
+      {"at": "2026-09-20T17:20:00+05:30", "location": "Kanpur", "description": "Delivery attempted; recipient unavailable"},
+      {"at": "2026-09-20T08:05:00+05:30", "location": "Kanpur", "description": "Out for delivery"},
+      {"at": "2026-09-17T12:20:00+05:30", "location": "Lucknow", "description": "Shipment picked up"}
+    ]
+  },
+  {
+    "awb_number": "79034111758",
+    "courier": "Blue Dart",
+    "status": "Returned to sender",
+    "service": "Surface",
+    "origin": "Indore, Madhya Pradesh",
+    "destination": "Bhopal, Madhya Pradesh",
+    "booked_at": "2026-09-12T09:10:00+05:30",
+    "estimated_delivery": "2026-09-16",
+    "delivered_at": null,
+    "recipient": "T. Khan",
+    "events": [
+      {"at": "2026-09-19T11:30:00+05:30", "location": "Bhopal Hub", "description": "Return shipment initiated"},
+      {"at": "2026-09-16T18:15:00+05:30", "location": "Bhopal", "description": "Delivery refused"},
+      {"at": "2026-09-12T09:10:00+05:30", "location": "Indore", "description": "Shipment picked up"}
+    ]
+  }
+]
