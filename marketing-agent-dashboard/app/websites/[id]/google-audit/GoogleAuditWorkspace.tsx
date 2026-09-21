@@ -329,8 +329,8 @@ export default function GoogleAuditWorkspace({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-neutral-100 bg-white">
-                    {(selected.pages_json ?? []).map((page) => (
-                      <tr key={page.url}>
+                    {(selected.pages_json ?? []).map((page, index) => (
+                      <tr key={`${page.url || "page"}-${index}`}>
                         <td className="max-w-xs truncate px-4 py-3 font-medium text-neutral-900">
                           {page.url}
                         </td>

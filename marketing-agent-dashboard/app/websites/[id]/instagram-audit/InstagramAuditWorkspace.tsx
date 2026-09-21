@@ -19,18 +19,32 @@ interface InstagramPost {
   caption?: string;
   permalink?: string;
   media_type?: string;
+  media_url?: string;
+  thumbnail_url?: string;
+  preview_url?: string;
+  children?: Array<{
+    id?: string;
+    media_type?: string;
+    media_url?: string;
+    thumbnail_url?: string;
+  }>;
   timestamp?: string;
   like_count?: number;
   comments_count?: number;
   caption_length?: number;
   needs_caption_work?: boolean;
+  in_audit_period?: boolean;
 }
 
 interface InstagramComment {
   id?: string;
+  post_id?: string;
   post_permalink?: string;
   username?: string;
   text?: string;
+  timestamp?: string;
+  like_count?: number;
+  hidden?: boolean;
   flagged?: boolean;
   reason?: string | null;
   suggested_reply?: string;
@@ -308,6 +322,7 @@ function InstagramReportView({
 }) {
   const report = audit.report_json;
   const posts = audit.posts_json ?? [];
+  const comments = audit.comments_json ?? [];
   const messages = (audit.messages_json ?? []).filter((message) => message.needs_reply);
   const flaggedComments = audit.flagged_comments_json ?? [];
   const setupIssues = report?.issues?.filter((issue) =>
@@ -423,30 +438,78 @@ function InstagramReportView({
         )}
       </Section>
 
-      <Section title="Last Full Month Posts">
+      <Section title="Instagram Posts">
         {posts.length === 0 ? (
           <p className="text-sm text-neutral-400">No posts were available for review.</p>
         ) : (
-          posts.map((post, index) => (
-            <a
-              key={`${post.id}-${index}`}
-              href={post.permalink}
-              target="_blank"
-              rel="noreferrer"
-              className="block rounded-md bg-white p-3 text-sm text-neutral-700 hover:bg-neutral-100 dark:bg-black dark:text-neutral-300 dark:hover:bg-neutral-900"
-            >
-              <div className="font-medium text-neutral-900 dark:text-neutral-100">
-                {post.media_type ?? "Post"} · {post.like_count ?? 0} likes · {post.comments_count ?? 0} comments
+          posts.map((post, index) => {
+            const postComments = comments.filter((comment) => comment.post_id === post.id);
+            return (
+              <div
+                key={`${post.id}-${index}`}
+                className="rounded-md bg-white p-3 text-sm text-neutral-700 dark:bg-black dark:text-neutral-300"
+              >
+                <div className="grid gap-4 md:grid-cols-[220px_1fr]">
+                  <PostMedia post={post} />
+                  <div>
+                    <div className="font-medium text-neutral-900 dark:text-neutral-100">
+                      {post.media_type ?? "Post"} · {post.like_count ?? 0} likes · {post.comments_count ?? 0} comments
+                    </div>
+                    <p className="mt-2 line-clamp-4">{post.caption || "No caption"}</p>
+                    <p className="mt-2 text-xs text-neutral-500">
+                      {post.timestamp ? formatDate(post.timestamp) : "No timestamp"} · {post.caption_length ?? 0} caption chars
+                    </p>
+                    {post.permalink && (
+                      <a
+                        href={post.permalink}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-2 inline-flex text-xs font-medium text-emerald-600 hover:underline"
+                      >
+                        Open on Instagram
+                      </a>
+                    )}
+                    {post.in_audit_period === false && (
+                      <p className="mt-2 text-xs text-neutral-500">Outside current audit period.</p>
+                    )}
+                    {post.needs_caption_work && (
+                      <p className="mt-2 text-xs text-amber-600">Caption needs more context or a clearer CTA.</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-4 border-t border-neutral-200 pt-3 dark:border-neutral-800">
+                  <h3 className="text-xs font-semibold uppercase text-neutral-500">Comments</h3>
+                  {postComments.length === 0 ? (
+                    <p className="mt-2 text-xs text-neutral-400">No comments found in the sample.</p>
+                  ) : (
+                    <div className="mt-2 flex flex-col gap-2">
+                      {postComments.map((comment, commentIndex) => (
+                        <div
+                          key={`${comment.id}-${commentIndex}`}
+                          className="rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 dark:border-neutral-800 dark:bg-[#181818]"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-xs font-medium text-neutral-900 dark:text-neutral-100">
+                              @{comment.username ?? "unknown"}
+                            </p>
+                            <p className="text-xs text-neutral-500">
+                              {comment.timestamp ? formatDate(comment.timestamp) : ""}
+                              {comment.like_count ? ` · ${comment.like_count} likes` : ""}
+                            </p>
+                          </div>
+                          <p className="mt-1 text-sm text-neutral-700 dark:text-neutral-300">{comment.text}</p>
+                          {comment.flagged && (
+                            <p className="mt-1 text-xs text-red-500">{comment.reason}</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-              <p className="mt-2 line-clamp-3">{post.caption || "No caption"}</p>
-              <p className="mt-2 text-xs text-neutral-500">
-                {post.timestamp ? formatDate(post.timestamp) : "No timestamp"} · {post.caption_length ?? 0} caption chars
-              </p>
-              {post.needs_caption_work && (
-                <p className="mt-2 text-xs text-amber-600">Caption needs more context or a clearer CTA.</p>
-              )}
-            </a>
-          ))
+            );
+          })
         )}
       </Section>
 
@@ -460,6 +523,56 @@ function InstagramReportView({
         </Section>
       )}
     </div>
+  );
+}
+
+function PostMedia({ post }: { post: InstagramPost }) {
+  const childPreview = post.children?.find((child) => child.thumbnail_url || child.media_url);
+  const previewUrl =
+    post.preview_url ||
+    post.thumbnail_url ||
+    post.media_url ||
+    childPreview?.thumbnail_url ||
+    childPreview?.media_url;
+  const videoUrl = post.media_type === "VIDEO" || post.media_type === "REELS" ? post.media_url : null;
+
+  if (!previewUrl && !videoUrl) {
+    return (
+      <div className="flex aspect-square flex-col items-center justify-center gap-2 rounded-md border border-neutral-200 bg-neutral-100 p-4 text-center text-xs text-neutral-400 dark:border-neutral-800 dark:bg-[#181818]">
+        <span>Preview unavailable</span>
+        {post.permalink && (
+          <a
+            href={post.permalink}
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-emerald-600 hover:underline"
+          >
+            Open on Instagram
+          </a>
+        )}
+      </div>
+    );
+  }
+
+  if (videoUrl) {
+    return (
+      <video
+        src={videoUrl}
+        poster={post.thumbnail_url || post.preview_url || childPreview?.thumbnail_url}
+        controls
+        playsInline
+        preload="metadata"
+        className="aspect-square w-full rounded-md bg-black object-cover"
+      />
+    );
+  }
+
+  return (
+    <img
+      src={previewUrl}
+      alt={post.caption || "Instagram post media"}
+      className="aspect-square w-full rounded-md bg-neutral-100 object-cover dark:bg-[#181818]"
+    />
   );
 }
 

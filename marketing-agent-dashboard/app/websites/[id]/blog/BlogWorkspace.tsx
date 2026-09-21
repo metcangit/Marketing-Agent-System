@@ -51,8 +51,6 @@ interface Draft {
 
 type BlogView = "new" | "generated";
 
-const BACKEND_ORIGIN = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://127.0.0.1:8000";
-
 const DATE_FORMATTER = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "short",
   timeStyle: "medium",
@@ -88,17 +86,25 @@ function formatStatus(value: string) {
   return value ? value.charAt(0).toUpperCase() + value.slice(1) : "Unknown";
 }
 
+function generatedImageSrc(imageUrl: string) {
+  const filename = imageUrl.split("/").filter(Boolean).pop();
+  return filename ? `/api/generated-images/${encodeURIComponent(filename)}` : imageUrl;
+}
+
 export default function BlogWorkspace({
   websiteId,
   websiteUrl,
+  cmsType,
   connectionStatus,
   initialDrafts,
 }: {
   websiteId: number;
   websiteUrl: string;
+  cmsType: string;
   connectionStatus: string;
   initialDrafts: Draft[];
 }) {
+  const canAutoPublish = cmsType === "wordpress";
   const searchParams = useSearchParams();
   const view: BlogView = searchParams.get("view") === "generated" ? "generated" : "new";
   const [drafts, setDrafts] = useState<Draft[]>(initialDrafts);
@@ -120,7 +126,20 @@ export default function BlogWorkspace({
 
   const selected = drafts.find((d) => d.id === selectedId) ?? null;
   const websiteLabel = getWebsiteLabel(websiteUrl);
-  const canPublish = !!selected && selected.status !== "published" && selected.status !== "rejected";
+  const canPublish =
+    canAutoPublish && !!selected && selected.status !== "published" && selected.status !== "rejected";
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopy() {
+    if (!selected) return;
+    try {
+      await navigator.clipboard.writeText(selected.content_html);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError("Could not copy to clipboard.");
+    }
+  }
 
   useEffect(() => {
     if (view === "new") {
@@ -269,7 +288,9 @@ export default function BlogWorkspace({
             error={error}
             status={status}
             canPublish={canPublish}
+            canAutoPublish={canAutoPublish}
             hasSelected={!!selected}
+            copied={copied}
             onTopicChange={setTopic}
             onKeywordsChange={setKeywords}
             onToneChange={setTone}
@@ -278,6 +299,7 @@ export default function BlogWorkspace({
             onGenerateImageChange={setGenerateImage}
             onGenerate={handleGenerate}
             onAction={handleAction}
+            onCopy={handleCopy}
           />
         )}
 
@@ -370,7 +392,9 @@ function NewBlogPanel({
   error,
   status,
   canPublish,
+  canAutoPublish,
   hasSelected,
+  copied,
   onTopicChange,
   onKeywordsChange,
   onToneChange,
@@ -379,6 +403,7 @@ function NewBlogPanel({
   onGenerateImageChange,
   onGenerate,
   onAction,
+  onCopy,
 }: {
   topic: string;
   keywords: string;
@@ -391,7 +416,9 @@ function NewBlogPanel({
   error: string | null;
   status: string;
   canPublish: boolean;
+  canAutoPublish: boolean;
   hasSelected: boolean;
+  copied: boolean;
   onTopicChange: (value: string) => void;
   onKeywordsChange: (value: string) => void;
   onToneChange: (value: string) => void;
@@ -400,6 +427,7 @@ function NewBlogPanel({
   onGenerateImageChange: (value: boolean) => void;
   onGenerate: () => void;
   onAction: (action: "approve" | "reject" | "publish") => void;
+  onCopy: () => void;
 }) {
   return (
     <section id="new-blog" className="rounded-lg border border-neutral-200 bg-neutral-50 p-6 dark:border-neutral-800 dark:bg-[#181818]">
@@ -478,14 +506,31 @@ function NewBlogPanel({
           {generating ? "Generating..." : "Generate blog"}
         </button>
 
-        <button
-          type="button"
-          onClick={() => onAction("publish")}
-          disabled={!canPublish || actionPending !== null}
-          className="rounded-md border border-neutral-300 bg-white px-4 py-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-800 dark:bg-black dark:text-neutral-500 dark:hover:text-neutral-200"
-        >
-          {actionPending === "publish" ? "Publishing..." : "Publish draft"}
-        </button>
+        {canAutoPublish ? (
+          <button
+            type="button"
+            onClick={() => onAction("publish")}
+            disabled={!canPublish || actionPending !== null}
+            className="rounded-md border border-neutral-300 bg-white px-4 py-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-800 dark:bg-black dark:text-neutral-500 dark:hover:text-neutral-200"
+          >
+            {actionPending === "publish" ? "Publishing..." : "Publish draft"}
+          </button>
+        ) : (
+          <div>
+            <button
+              type="button"
+              onClick={onCopy}
+              disabled={!hasSelected}
+              className="w-full rounded-md border border-neutral-300 bg-white px-4 py-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-800 dark:bg-black dark:text-neutral-500 dark:hover:text-neutral-200"
+            >
+              {copied ? "Copied!" : "Copy blog HTML"}
+            </button>
+            <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-500">
+              This is a simple website with no CMS connection, so drafts aren&apos;t auto-published — copy the
+              HTML above and paste it into wherever you publish content.
+            </p>
+          </div>
+        )}
 
         <div className="grid grid-cols-2 gap-3">
           <button
@@ -540,7 +585,7 @@ function PreviewPanel({
           {selected.image_url && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={`${BACKEND_ORIGIN}${selected.image_url}`}
+              src={generatedImageSrc(selected.image_url)}
               alt={selected.title}
               className="mb-6 max-h-[420px] w-full rounded-md object-cover"
             />

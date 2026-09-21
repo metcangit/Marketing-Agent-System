@@ -157,15 +157,20 @@ export default function NewWebsiteForm({ clients }: { clients: ClientOption[] })
         </label>
 
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium text-neutral-700 dark:text-neutral-200">CMS</span>
+          <span className="font-medium text-neutral-700 dark:text-neutral-200">Website type</span>
           <select
             value={cmsType}
             onChange={(e) => setCmsType(e.target.value)}
             className="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-neutral-900 outline-none focus:border-neutral-500 dark:border-neutral-800 dark:bg-black dark:text-neutral-100"
           >
-            <option value="wordpress">WordPress</option>
-            <option value="other">Other</option>
+            <option value="wordpress">WordPress (connect plugin, auto-publish blogs)</option>
+            <option value="simple">Simple website (any URL, generate only)</option>
           </select>
+          <span className="text-xs text-neutral-500 dark:text-neutral-500">
+            {cmsType === "wordpress"
+              ? "You'll connect the WordPress plugin after creating the site so blogs can be published automatically."
+              : "For any website that isn't WordPress. We'll still run audits, generate blog drafts, and analyze competitors — you just copy generated blogs in and publish them yourself, since there's no CMS connection to publish through."}
+          </span>
         </label>
 
         {error && <p className="text-xs text-red-500 dark:text-red-400">{error}</p>}

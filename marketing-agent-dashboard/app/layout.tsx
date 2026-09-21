@@ -13,11 +13,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="overflow-hidden bg-white text-neutral-900 antialiased dark:bg-[#121212] dark:text-neutral-100">
-        <div className="flex h-screen overflow-hidden">
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <body className="overflow-hidden bg-[#0d0f12] text-neutral-100 antialiased">
+        <div className="flex h-screen overflow-hidden bg-[#0d0f12]">
           <Sidebar />
-          <main className="h-screen flex-1 overflow-y-auto p-8">{children}</main>
+          <main className="h-screen flex-1 scroll-smooth overflow-y-auto px-5 py-6 sm:px-7 lg:px-10 lg:py-8">
+            <div className="mx-auto w-full max-w-[1440px]">{children}</div>
+          </main>
         </div>
       </body>
     </html>

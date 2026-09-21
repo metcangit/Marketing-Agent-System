@@ -3,13 +3,17 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0d0f12;
+  --foreground: #f4f4f5;
+  --panel: #141619;
+  --panel-raised: #191b1f;
+  --border: #292c31;
+  --muted: #9ca3af;
+  --accent: #3b82f6;
 }
 
 .dark {
-  --background: #121212;
-  --foreground: #f5f5f5;
+  color-scheme: dark;
 }
 
 body {
@@ -18,21 +22,67 @@ body {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
+* {
+  border-color: var(--border);
+}
+
+::selection {
+  background: rgba(59, 130, 246, 0.35);
+  color: #ffffff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0d0f12;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #353940;
+  border: 2px solid #0d0f12;
+  border-radius: 8px;
+}
+
+input,
+select,
+textarea {
+  color-scheme: dark;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #4b5563;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.14);
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  transition-duration: 150ms;
+}
+
 .dark .bg-white {
-  background-color: #171717;
+  background-color: var(--panel);
 }
 
 .dark .bg-neutral-50 {
-  background-color: #1f1f1f;
+  background-color: #17191d;
 }
 
 .dark .bg-neutral-100 {
-  background-color: #262626;
+  background-color: #202329;
 }
 
 .dark .border-neutral-200,
 .dark .border-neutral-300 {
-  border-color: #404040;
+  border-color: var(--border);
 }
 
 .dark .text-neutral-900,
@@ -47,5 +97,23 @@ body {
 
 .dark .text-neutral-500,
 .dark .text-neutral-400 {
-  color: #a3a3a3;
+  color: var(--muted);
+}
+
+.dark .divide-neutral-100 > :not([hidden]) ~ :not([hidden]),
+.dark .divide-neutral-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--border);
+}
+
+.dark table tbody tr {
+  transition: background-color 150ms ease;
+}
+
+.dark table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
+.dark .bg-black,
+.dark .dark\:bg-black {
+  background-color: #101215;
 }

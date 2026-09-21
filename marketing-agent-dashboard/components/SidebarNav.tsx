@@ -2,7 +2,21 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import ThemeToggle from "./ThemeToggle";
+import {
+  Activity,
+  Bot,
+  Camera,
+  CirclePlus,
+  ClipboardCheck,
+  FileCheck2,
+  FilePlus2,
+  Files,
+  Gauge,
+  Globe2,
+  ScrollText,
+  SearchCheck,
+  ShieldCheck,
+} from "lucide-react";
 
 interface SidebarWebsite {
   id: number;
@@ -12,8 +26,8 @@ interface SidebarWebsite {
 }
 
 const SECONDARY_NAV_ITEMS = [
-  { href: "/approvals", label: "Approvals" },
-  { href: "/audit-log", label: "Audit Log" },
+  { href: "/approvals", label: "Approvals", icon: ClipboardCheck },
+  { href: "/audit-log", label: "Audit Log", icon: ScrollText },
 ];
 
 function getWebsiteLabel(url: string) {
@@ -34,6 +48,7 @@ export default function SidebarNav({ websites }: { websites: SidebarWebsite[] })
     websites.find((website) => website.id.toString() === selectedIdFromPath) ?? websites[0] ?? null;
 
   const selectedWebsiteId = selectedWebsite?.id.toString() ?? "";
+  const overviewHref = selectedWebsite ? `/websites/${selectedWebsite.id}/overview` : "/websites/new";
   const blogHref = selectedWebsite ? `/websites/${selectedWebsite.id}/blog` : "/websites/new";
   const auditHref = selectedWebsite
     ? selectedWebsite.latestAuditId
@@ -47,15 +62,22 @@ export default function SidebarNav({ websites }: { websites: SidebarWebsite[] })
   const instagramAuditHref = selectedWebsite
     ? `/websites/${selectedWebsite.id}/instagram-audit`
     : "/websites/new";
+  const brandAuditHref = selectedWebsite
+    ? `/websites/${selectedWebsite.id}/brand-audit`
+    : "/websites/new";
+  const twitterHref = selectedWebsite ? `/websites/${selectedWebsite.id}/twitter` : "/websites/new";
 
   const workflowItems = [
-    { href: "/websites/new", label: "Add Website", disabled: false },
-    { href: `${blogHref}?view=new`, label: "New Blog", disabled: !selectedWebsite },
-    { href: `${blogHref}?view=generated`, label: "Generated Blog", disabled: !selectedWebsite },
-    { href: aiAuditHref, label: "Start AI Audit", disabled: !selectedWebsite },
-    { href: googleAuditHref, label: "Start Google Audit", disabled: !selectedWebsite },
-    { href: instagramAuditHref, label: "Start Instagram Audit", disabled: !selectedWebsite },
-    { href: auditHref, label: "Audit Result", disabled: !selectedWebsite },
+    { href: "/websites/new", label: "Add Website", disabled: false, icon: CirclePlus },
+    { href: overviewHref, label: "Overview", disabled: !selectedWebsite, icon: Gauge },
+    { href: `${blogHref}?view=new`, label: "New Blog", disabled: !selectedWebsite, icon: FilePlus2 },
+    { href: `${blogHref}?view=generated`, label: "Generated Blogs", disabled: !selectedWebsite, icon: Files },
+    { href: aiAuditHref, label: "AI Audit", disabled: !selectedWebsite, icon: Bot },
+    { href: googleAuditHref, label: "Google Audit", disabled: !selectedWebsite, icon: SearchCheck },
+    { href: brandAuditHref, label: "Content & Brand", disabled: !selectedWebsite, icon: ShieldCheck },
+    { href: instagramAuditHref, label: "Instagram", disabled: !selectedWebsite, icon: Camera },
+    { href: twitterHref, label: "X Agent", disabled: !selectedWebsite, icon: Activity },
+    { href: auditHref, label: "Audit Result", disabled: !selectedWebsite, icon: FileCheck2 },
   ];
 
   function isActive(href: string) {
@@ -72,15 +94,18 @@ export default function SidebarNav({ websites }: { websites: SidebarWebsite[] })
   }
 
   return (
-    <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950">
-      <div className="px-5 py-5">
-        <Link href="/websites" className="text-sm font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+    <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-[#292c31] bg-[#111316]">
+      <div className="px-5 pb-4 pt-6">
+        <Link href="/websites" className="flex items-center gap-3 text-sm font-semibold text-white">
+          <span className="grid h-8 w-8 place-items-center rounded-md bg-blue-600 text-white">
+            <Globe2 size={17} aria-hidden="true" />
+          </span>
           Marketing Agent
         </Link>
       </div>
 
-      <div className="px-3">
-        <label className="flex flex-col gap-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+      <div className="px-3 pb-2">
+        <label className="flex flex-col gap-1.5 px-1 text-[11px] font-medium uppercase text-neutral-500">
           Website
           <select
             value={selectedWebsiteId}
@@ -89,7 +114,7 @@ export default function SidebarNav({ websites }: { websites: SidebarWebsite[] })
                 router.push(`/websites/${event.target.value}`);
               }
             }}
-            className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-800 dark:border-neutral-800 dark:bg-black dark:text-neutral-100"
+            className="rounded-md border border-[#30343a] bg-[#17191d] px-3 py-2.5 text-sm font-medium normal-case text-neutral-100"
           >
             {websites.length === 0 ? (
               <option value="">No websites</option>
@@ -109,52 +134,56 @@ export default function SidebarNav({ websites }: { websites: SidebarWebsite[] })
         )}
       </div>
 
-      <nav className="mt-5 flex flex-col gap-0.5 px-3">
-        {workflowItems.map((item) =>
-          item.disabled ? (
+      <nav className="mt-3 flex flex-col gap-1 px-3">
+        {workflowItems.map((item) => {
+          const Icon = item.icon;
+          return item.disabled ? (
             <span
               key={item.label}
-              className="rounded-md px-3 py-2 text-sm font-medium text-neutral-400 dark:text-neutral-600"
+              className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-neutral-700"
             >
+              <Icon size={17} aria-hidden="true" />
               {item.label}
             </span>
           ) : (
             <Link
               key={item.label}
               href={item.href}
-              className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+              className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                 isActive(item.href)
-                  ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-950"
-                  : "text-neutral-600 hover:bg-neutral-200 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100"
+                  ? "bg-blue-600/15 text-blue-300"
+                  : "text-neutral-400 hover:bg-white/5 hover:text-neutral-100"
               }`}
             >
-              {item.label}
-            </Link>
-          )
-        )}
-      </nav>
-
-      <nav className="mt-5 flex flex-col gap-0.5 border-t border-neutral-200 px-3 pt-5 dark:border-neutral-800">
-        {SECONDARY_NAV_ITEMS.map((item) => {
-          const isActive = pathname?.startsWith(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                isActive
-                  ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-950"
-                  : "text-neutral-600 hover:bg-neutral-200 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100"
-              }`}
-            >
+              <Icon size={17} aria-hidden="true" />
               {item.label}
             </Link>
           );
         })}
       </nav>
-      <div className="flex flex-1 flex-col px-3 pb-4">
-        <ThemeToggle />
-      </div>
+
+      <nav className="mt-4 flex flex-col gap-1 border-t border-[#292c31] px-3 pt-4">
+        {SECONDARY_NAV_ITEMS.map((item) => {
+          const isActive = pathname?.startsWith(item.href);
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? "bg-blue-600/15 text-blue-300"
+                  : "text-neutral-400 hover:bg-white/5 hover:text-neutral-100"
+              }`}
+            >
+              <Icon size={17} aria-hidden="true" />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="flex-1" />
+      <div className="border-t border-[#292c31] px-5 py-4 text-xs text-neutral-500">Operational workspace</div>
     </aside>
   );
 }

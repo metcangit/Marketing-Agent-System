@@ -29,6 +29,7 @@ export default async function WebsiteBlogPage({
     <BlogWorkspace
       websiteId={websiteId}
       websiteUrl={website.url}
+      cmsType={website.cms_type}
       connectionStatus={website.connection_status}
       initialDrafts={JSON.parse(JSON.stringify(drafts))}
     />

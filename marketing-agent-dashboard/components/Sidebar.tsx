@@ -29,7 +29,7 @@ export default async function Sidebar() {
   // Next's auto-generated /_not-found. Without a Suspense boundary here,
   // `next build` fails prerendering that page.
   return (
-    <Suspense fallback={<aside className="h-screen w-64 shrink-0 border-r border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950" />}>
+    <Suspense fallback={<aside className="h-screen w-64 shrink-0 border-r border-[#292c31] bg-[#111316]" />}>
       <SidebarNav websites={mappedWebsites} />
     </Suspense>
   );

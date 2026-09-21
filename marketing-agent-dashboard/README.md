@@ -10,6 +10,7 @@ docker compose up -d postgres
 cd marketing-agent-backend
 source .venv/bin/activate
 alembic upgrade head
+uvicorn app.main:app --reload --port 8001
 ```
 
 Then configure the dashboard and run the development server:
