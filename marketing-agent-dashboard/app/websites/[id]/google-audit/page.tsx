@@ -28,6 +28,16 @@ export default async function WebsiteGoogleAuditPage({
     where: { website_id: websiteId },
     orderBy: { started_at: "desc" },
   });
+  const indexingAudits = audits.filter(
+    (audit) =>
+      !(
+        typeof audit.indexing_json === "object" &&
+        audit.indexing_json !== null &&
+        !Array.isArray(audit.indexing_json) &&
+        "kind" in audit.indexing_json &&
+        audit.indexing_json.kind === "brand_competitor_analysis"
+      )
+  );
 
   return (
     <div>
@@ -43,7 +53,7 @@ export default async function WebsiteGoogleAuditPage({
           clientName={website.client.name}
           cmsType={website.cms_type}
           connectionStatus={website.connection_status}
-          initialAudits={JSON.parse(JSON.stringify(audits))}
+          initialAudits={JSON.parse(JSON.stringify(indexingAudits))}
         />
       </div>
     </div>

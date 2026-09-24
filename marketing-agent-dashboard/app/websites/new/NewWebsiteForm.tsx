@@ -72,6 +72,7 @@ export default function NewWebsiteForm({ clients }: { clients: ClientOption[] })
         throw new Error(getErrorMessage(data?.detail));
       }
       router.push(`/websites/${data.id}`);
+      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
       setPending(false);

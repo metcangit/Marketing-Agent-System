@@ -68,7 +68,6 @@ export default function SidebarNav({ websites }: { websites: SidebarWebsite[] })
   const twitterHref = selectedWebsite ? `/websites/${selectedWebsite.id}/twitter` : "/websites/new";
 
   const workflowItems = [
-    { href: "/websites/new", label: "Add Website", disabled: false, icon: CirclePlus },
     { href: overviewHref, label: "Overview", disabled: !selectedWebsite, icon: Gauge },
     { href: `${blogHref}?view=new`, label: "New Blog", disabled: !selectedWebsite, icon: FilePlus2 },
     { href: `${blogHref}?view=generated`, label: "Generated Blogs", disabled: !selectedWebsite, icon: Files },
@@ -78,6 +77,7 @@ export default function SidebarNav({ websites }: { websites: SidebarWebsite[] })
     { href: instagramAuditHref, label: "Instagram", disabled: !selectedWebsite, icon: Camera },
     { href: twitterHref, label: "X Agent", disabled: !selectedWebsite, icon: Activity },
     { href: auditHref, label: "Audit Result", disabled: !selectedWebsite, icon: FileCheck2 },
+    { href: "/websites/new", label: "Add Website", disabled: false, icon: CirclePlus },
   ];
 
   function isActive(href: string) {
