@@ -1,10 +1,9 @@
-import { backendUnavailableResponse, proxyBackendResponse } from "@/lib/backendProxy";
+import { authenticatedBackendFetch, backendUnavailableResponse, proxyBackendResponse } from "@/lib/backendProxy";
 
-const BACKEND_API_URL = process.env.BACKEND_API_URL ?? "http://127.0.0.1:8000";
 
 async function proxy(id: string, path = "") {
   try {
-    const response = await fetch(`${BACKEND_API_URL}/websites/${id}/twitter-agent${path}`, {
+    const response = await authenticatedBackendFetch(`/websites/${id}/twitter-agent${path}`, {
       method: path ? "POST" : "GET",
       cache: "no-store",
     });

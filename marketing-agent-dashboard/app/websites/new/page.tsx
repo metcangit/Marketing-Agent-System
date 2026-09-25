@@ -1,13 +1,11 @@
-import { prisma } from "@/lib/prisma";
+import { apiGet } from "@/lib/backend";
+import type { ClientSummary } from "@/lib/apiTypes";
 import NewWebsiteForm from "./NewWebsiteForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewWebsitePage() {
-  const clients = await prisma.client.findMany({
-    orderBy: { name: "asc" },
-    select: { id: true, name: true },
-  });
+  const clients = await apiGet<ClientSummary[]>("/clients");
 
   return <NewWebsiteForm clients={clients} />;
 }

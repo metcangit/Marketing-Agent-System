@@ -27,6 +27,7 @@ from urllib.parse import quote
 import httpx
 
 from app.config import settings
+from app.integration_credentials import load_tenant_credentials
 
 X_API_BASE = "https://api.twitter.com/2"
 REQUEST_TIMEOUT = 15.0
@@ -60,16 +61,28 @@ class TwitterRateLimitError(TwitterClientError):
 # Each is validated independently so a missing credential is reported against
 # only the endpoints that actually need it, not the whole integration.
 
+def _credentials() -> dict[str, str | None]:
+    tenant, _ = load_tenant_credentials("twitter")
+    return {
+        "bearer_token": tenant.get("bearer_token") or settings.x_bearer_token,
+        "api_key": tenant.get("api_key") or settings.x_api_key,
+        "api_secret": tenant.get("api_secret") or settings.x_api_secret,
+        "access_token": tenant.get("access_token") or settings.x_access_token,
+        "access_token_secret": tenant.get("access_token_secret") or settings.x_access_token_secret,
+    }
+
+
 def is_read_configured() -> bool:
-    return bool(settings.x_bearer_token)
+    return bool(_credentials()["bearer_token"])
 
 
 def is_write_configured() -> bool:
+    credentials = _credentials()
     return bool(
-        settings.x_api_key
-        and settings.x_api_secret
-        and settings.x_access_token
-        and settings.x_access_token_secret
+        credentials["api_key"]
+        and credentials["api_secret"]
+        and credentials["access_token"]
+        and credentials["access_token_secret"]
     )
 
 
@@ -78,7 +91,7 @@ def _bearer_token() -> str:
     recent search and mentions lookup."""
     if not is_read_configured():
         raise TwitterClientError("X API credentials are not configured (X_BEARER_TOKEN).")
-    return settings.x_bearer_token
+    return str(_credentials()["bearer_token"])
 
 
 def _oauth1_header(method: str, url: str, query_params: dict | None = None) -> str:
@@ -92,14 +105,18 @@ def _oauth1_header(method: str, url: str, query_params: dict | None = None) -> s
     HMAC-SHA1 signing algorithm, implemented with the stdlib so the app-secret
     and token-secret never leave this process.
     """
-    if not is_write_configured():
+    credentials = _credentials()
+    if not all(
+        credentials[key]
+        for key in ("api_key", "api_secret", "access_token", "access_token_secret")
+    ):
         missing = [
             name
             for name, value in (
-                ("X_API_KEY", settings.x_api_key),
-                ("X_API_SECRET", settings.x_api_secret),
-                ("X_ACCESS_TOKEN", settings.x_access_token),
-                ("X_ACCESS_TOKEN_SECRET", settings.x_access_token_secret),
+                ("X_API_KEY", credentials["api_key"]),
+                ("X_API_SECRET", credentials["api_secret"]),
+                ("X_ACCESS_TOKEN", credentials["access_token"]),
+                ("X_ACCESS_TOKEN_SECRET", credentials["access_token_secret"]),
             )
             if not value
         ]
@@ -108,18 +125,19 @@ def _oauth1_header(method: str, url: str, query_params: dict | None = None) -> s
         )
 
     oauth_params = {
-        "oauth_consumer_key": settings.x_api_key,
+        "oauth_consumer_key": str(credentials["api_key"]),
         "oauth_nonce": secrets.token_hex(16),
         "oauth_signature_method": "HMAC-SHA1",
         "oauth_timestamp": str(int(time.time())),
-        "oauth_token": settings.x_access_token,
+        "oauth_token": str(credentials["access_token"]),
         "oauth_version": "1.0",
     }
 
     signable_params = {**(query_params or {}), **oauth_params}
     base_string = _oauth1_signature_base_string(method, url, signable_params)
     signing_key = (
-        f"{quote(settings.x_api_secret, safe='')}&{quote(settings.x_access_token_secret, safe='')}"
+        f"{quote(str(credentials['api_secret']), safe='')}&"
+        f"{quote(str(credentials['access_token_secret']), safe='')}"
     )
     signature = base64.b64encode(
         hmac.new(signing_key.encode(), base_string.encode(), hashlib.sha1).digest()

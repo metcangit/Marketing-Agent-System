@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+export { authenticatedBackendFetch } from "./backend";
 
 export function backendUnavailableResponse(error: unknown) {
   const detail =

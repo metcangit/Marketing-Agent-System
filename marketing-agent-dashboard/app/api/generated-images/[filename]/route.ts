@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { backendUnavailableResponse } from "@/lib/backendProxy";
+import { authenticatedBackendFetch, backendUnavailableResponse } from "@/lib/backendProxy";
 
-const BACKEND_API_URL = process.env.BACKEND_API_URL ?? "http://127.0.0.1:8000";
 
 export async function GET(
   _request: Request,
@@ -10,8 +9,8 @@ export async function GET(
   const { filename } = await params;
 
   try {
-    const response = await fetch(
-      `${BACKEND_API_URL}/generated-images/${encodeURIComponent(filename)}`,
+    const response = await authenticatedBackendFetch(
+      `/generated-images/${encodeURIComponent(filename)}`,
       { cache: "no-store" }
     );
 

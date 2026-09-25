@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import AgentIntroCard from "@/components/AgentIntroCard";
 import AuditProgressAnimation from "@/components/AuditProgressAnimation";
+import IntegrationCredentialsForm from "@/components/IntegrationCredentialsForm";
 
 const INSTAGRAM_AUDIT_CHECKS = [
   "Profile basics and account reach",
@@ -234,6 +235,11 @@ export default function InstagramAuditWorkspace({
           agentDescription="Checks last full month posts, captions, messages, and comment safety for the selected Instagram professional account."
           checks={INSTAGRAM_AUDIT_CHECKS}
         />
+
+        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-5 dark:border-neutral-800 dark:bg-[#181818]">
+          <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Instagram connection</h2>
+          <IntegrationCredentialsForm provider="instagram" />
+        </div>
 
         <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-5 dark:border-neutral-800 dark:bg-[#181818]">
           <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">

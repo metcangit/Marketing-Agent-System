@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { apiGet, apiGetOrNull } from "@/lib/backend";
+import type { WebsiteDetail } from "@/lib/apiTypes";
 import TwitterWorkspace from "./TwitterWorkspace";
 
 export const dynamic = "force-dynamic";
-
-const BACKEND_API_URL = process.env.BACKEND_API_URL ?? "http://127.0.0.1:8000";
 
 export default async function WebsiteTwitterPage({
   params,
@@ -18,19 +17,14 @@ export default async function WebsiteTwitterPage({
     notFound();
   }
 
-  const website = await prisma.website.findUnique({ where: { id: websiteId } });
+  const website = await apiGetOrNull<WebsiteDetail>(`/websites/${websiteId}`);
   if (!website) {
     notFound();
   }
 
-  let activities = [];
+  let activities: unknown[] = [];
   try {
-    const response = await fetch(`${BACKEND_API_URL}/websites/${websiteId}/twitter-activities`, {
-      cache: "no-store",
-    });
-    if (response.ok) {
-      activities = await response.json();
-    }
+    activities = await apiGet<unknown[]>(`/websites/${websiteId}/twitter-activities`);
   } catch {
     activities = [];
   }

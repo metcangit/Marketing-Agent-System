@@ -1,6 +1,7 @@
 import httpx
 
 from app.config import settings
+from app.integration_credentials import load_tenant_credentials
 
 FACEBOOK_GRAPH_API_BASE = "https://graph.facebook.com/v21.0"
 INSTAGRAM_GRAPH_API_BASE = "https://graph.instagram.com/v21.0"
@@ -8,7 +9,8 @@ REQUEST_TIMEOUT = 15.0
 
 
 def _token(access_token: str | None = None) -> str:
-    token = access_token or settings.instagram_access_token
+    credentials, _ = load_tenant_credentials("instagram")
+    token = access_token or credentials.get("access_token") or settings.instagram_access_token
     if not token:
         raise RuntimeError("Instagram integration is not configured")
     return token

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { authenticatedBackendFetch } from "@/lib/backend";
+import { proxyBackendResponse } from "@/lib/backendProxy";
 
 export async function POST(
   request: NextRequest,
@@ -20,13 +21,10 @@ export async function POST(
     );
   }
 
-  const updated = await prisma.approvalQueue.update({
-    where: { id },
-    data: {
-      status: action === "approve" ? "approved" : "rejected",
-      resolved_at: new Date(),
-    },
+  const response = await authenticatedBackendFetch(`/approvals/${id}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action }),
   });
-
-  return NextResponse.json(updated);
+  return proxyBackendResponse(response);
 }

@@ -1,4 +1,5 @@
 from logging.config import fileConfig
+import re
 
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
@@ -22,6 +23,9 @@ if config.config_file_name is not None:
 # add your model's MetaData object here
 # for 'autogenerate' support
 target_metadata = Base.metadata
+tenant_schema = config.attributes.get("tenant_schema")
+if tenant_schema is not None and not re.fullmatch(r"tenant_[a-f0-9]{32}", tenant_schema):
+    raise ValueError("Invalid tenant schema")
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
@@ -67,8 +71,13 @@ def run_migrations_online() -> None:
     )
 
     with connectable.connect() as connection:
+        if tenant_schema:
+            connection.exec_driver_sql(f'SET search_path TO "{tenant_schema}", public')
+            connection.commit()
         context.configure(
-            connection=connection, target_metadata=target_metadata
+            connection=connection,
+            target_metadata=target_metadata,
+            version_table_schema=tenant_schema,
         )
 
         with context.begin_transaction():

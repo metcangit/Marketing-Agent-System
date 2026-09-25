@@ -17,6 +17,7 @@ import {
   SearchCheck,
   ShieldCheck,
 } from "lucide-react";
+import LogoutButton from "./LogoutButton";
 
 interface SidebarWebsite {
   id: number;
@@ -38,7 +39,7 @@ function getWebsiteLabel(url: string) {
   }
 }
 
-export default function SidebarNav({ websites }: { websites: SidebarWebsite[] }) {
+export default function SidebarNav({ websites, userEmail }: { websites: SidebarWebsite[]; userEmail: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -183,7 +184,10 @@ export default function SidebarNav({ websites }: { websites: SidebarWebsite[] })
         })}
       </nav>
       <div className="flex-1" />
-      <div className="border-t border-[#292c31] px-5 py-4 text-xs text-neutral-500">Operational workspace</div>
+      <div className="border-t border-[#292c31] px-5 py-4">
+        <p className="mb-3 truncate text-xs text-neutral-500">{userEmail}</p>
+        <LogoutButton />
+      </div>
     </aside>
   );
 }

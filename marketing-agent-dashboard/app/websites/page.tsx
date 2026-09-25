@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { apiGet } from "@/lib/backend";
+import type { WebsiteDetail } from "@/lib/apiTypes";
 import StartAuditButton from "./StartAuditButton";
 
 export const dynamic = "force-dynamic";
@@ -11,13 +12,7 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 export default async function WebsitesPage() {
-  const websites = await prisma.website.findMany({
-    include: {
-      client: true,
-      audit_runs: { orderBy: { started_at: "desc" }, take: 1 },
-    },
-    orderBy: { created_at: "desc" },
-  });
+  const websites = await apiGet<WebsiteDetail[]>("/websites");
 
   return (
     <div>

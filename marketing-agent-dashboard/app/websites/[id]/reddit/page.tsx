@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { apiGet, apiGetOrNull } from "@/lib/backend";
+import type { WebsiteDetail } from "@/lib/apiTypes";
 import RedditWorkspace from "./RedditWorkspace";
 
 export const dynamic = "force-dynamic";
@@ -16,15 +17,12 @@ export default async function WebsiteRedditPage({
     notFound();
   }
 
-  const website = await prisma.website.findUnique({ where: { id: websiteId } });
+  const website = await apiGetOrNull<WebsiteDetail>(`/websites/${websiteId}`);
   if (!website) {
     notFound();
   }
 
-  const posts = await prisma.redditPost.findMany({
-    where: { website_id: websiteId },
-    orderBy: { score: "desc" },
-  });
+  const posts = await apiGet<unknown[]>(`/websites/${websiteId}/reddit-posts`);
 
   return (
     <div>

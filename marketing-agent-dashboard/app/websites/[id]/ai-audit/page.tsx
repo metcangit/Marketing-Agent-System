@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { apiGetOrNull } from "@/lib/backend";
+import type { WebsiteDetail } from "@/lib/apiTypes";
 import AiAuditWorkspace from "./AiAuditWorkspace";
 
 export const dynamic = "force-dynamic";
@@ -16,13 +17,7 @@ export default async function WebsiteAiAuditPage({
     notFound();
   }
 
-  const website = await prisma.website.findUnique({
-    where: { id: websiteId },
-    include: {
-      client: true,
-      audit_runs: { orderBy: { started_at: "desc" }, take: 5 },
-    },
-  });
+  const website = await apiGetOrNull<WebsiteDetail>(`/websites/${websiteId}`);
 
   if (!website) {
     notFound();

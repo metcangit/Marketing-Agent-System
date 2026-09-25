@@ -1,6 +1,5 @@
-import { backendUnavailableResponse, proxyBackendResponse } from "@/lib/backendProxy";
+import { authenticatedBackendFetch, backendUnavailableResponse, proxyBackendResponse } from "@/lib/backendProxy";
 
-const BACKEND_API_URL = process.env.BACKEND_API_URL ?? "http://127.0.0.1:8000";
 
 export async function GET(
   request: Request,
@@ -10,8 +9,8 @@ export async function GET(
   const type = new URL(request.url).searchParams.get("type");
   const query = type ? `?activity_type=${encodeURIComponent(type)}` : "";
   try {
-    const response = await fetch(
-      `${BACKEND_API_URL}/websites/${id}/twitter-activities${query}`,
+    const response = await authenticatedBackendFetch(
+      `/websites/${id}/twitter-activities${query}`,
       { cache: "no-store" }
     );
     return proxyBackendResponse(response);

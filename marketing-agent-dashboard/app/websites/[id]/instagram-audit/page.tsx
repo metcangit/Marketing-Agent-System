@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { apiGet, apiGetOrNull } from "@/lib/backend";
+import type { WebsiteDetail } from "@/lib/apiTypes";
 import InstagramAuditWorkspace from "./InstagramAuditWorkspace";
 
 export const dynamic = "force-dynamic";
@@ -16,18 +17,12 @@ export default async function WebsiteInstagramAuditPage({
     notFound();
   }
 
-  const website = await prisma.website.findUnique({
-    where: { id: websiteId },
-    include: { client: true },
-  });
+  const website = await apiGetOrNull<WebsiteDetail>(`/websites/${websiteId}`);
   if (!website) {
     notFound();
   }
 
-  const audits = await prisma.instagramAudit.findMany({
-    where: { website_id: websiteId },
-    orderBy: { started_at: "desc" },
-  });
+  const audits = await apiGet<unknown[]>(`/websites/${websiteId}/instagram-audits`);
 
   return (
     <div>

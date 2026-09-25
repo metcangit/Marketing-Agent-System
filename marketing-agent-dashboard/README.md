@@ -2,21 +2,20 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, start the local Postgres database from the repo root and apply the
-backend migrations:
+First, apply the control-plane and tenant migrations from the repository root,
+then create the initial administrator:
 
 ```bash
-docker compose up -d postgres
+make migrate
+make create-admin EMAIL=admin@example.com NAME="Admin User"
 cd marketing-agent-backend
-source .venv/bin/activate
-alembic upgrade head
-uvicorn app.main:app --reload --port 8001
+.venv/bin/uvicorn app.main:app --reload --port 8001
 ```
 
 Then configure the dashboard and run the development server:
 
 ```bash
-cp .env.example .env  # edit DATABASE_URL if needed
+cp .env.example .env  # edit BACKEND_API_URL if needed
 npm run dev
 # or
 yarn dev

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { apiGetOrNull } from "@/lib/backend";
+import type { WebsiteDetail } from "@/lib/apiTypes";
 import StartAuditButton from "../StartAuditButton";
 import VerifyConnectionForm from "./VerifyConnectionForm";
 import DeleteWebsiteButton from "./DeleteWebsiteButton";
@@ -44,7 +45,8 @@ function formatScore(score: number | null | undefined) {
   return score === null || score === undefined ? "—" : Math.round(score).toString();
 }
 
-function timeAgo(date: Date | null | undefined) {
+function timeAgo(value: Date | string | null | undefined) {
+  const date = typeof value === "string" ? new Date(value) : value;
   if (!date) return "Never run";
   const diffMs = Date.now() - date.getTime();
   const minutes = Math.round(diffMs / 60000);
@@ -69,7 +71,7 @@ function PerformanceCard({
   title: string;
   score: number | null | undefined;
   status: string | null;
-  lastRun: Date | null | undefined;
+  lastRun: Date | string | null | undefined;
   stats: { label: string; value: string }[];
   href: string;
   actionLabel: string;
@@ -121,15 +123,7 @@ export default async function WebsiteDetailPage({
     notFound();
   }
 
-  const website = await prisma.website.findUnique({
-    where: { id: websiteId },
-    include: {
-      client: true,
-      audit_runs: { orderBy: { started_at: "desc" } },
-      google_audits: { orderBy: { started_at: "desc" } },
-      instagram_audits: { orderBy: { started_at: "desc" } },
-    },
-  });
+  const website = await apiGetOrNull<WebsiteDetail>(`/websites/${websiteId}`);
 
   if (!website) {
     notFound();

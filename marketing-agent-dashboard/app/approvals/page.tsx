@@ -1,14 +1,11 @@
-import { prisma } from "@/lib/prisma";
+import { apiGet } from "@/lib/backend";
+import type { Approval } from "@/lib/apiTypes";
 import ApprovalActions from "./ApprovalActions";
 
 export const dynamic = "force-dynamic";
 
 export default async function ApprovalsPage() {
-  const pending = await prisma.approvalQueue.findMany({
-    where: { status: "pending" },
-    include: { client: true },
-    orderBy: { created_at: "asc" },
-  });
+  const pending = await apiGet<Approval[]>("/approvals?status=pending");
 
   return (
     <div>
@@ -39,7 +36,7 @@ export default async function ApprovalsPage() {
                   </pre>
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap text-neutral-500">
-                  {row.created_at.toLocaleString()}
+                  {new Date(row.created_at).toLocaleString()}
                 </td>
                 <td className="px-4 py-3 text-right">
                   <ApprovalActions id={row.id} />

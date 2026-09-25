@@ -1,14 +1,13 @@
 import { NextRequest } from "next/server";
-import { backendUnavailableResponse, proxyBackendResponse } from "@/lib/backendProxy";
+import { authenticatedBackendFetch, backendUnavailableResponse, proxyBackendResponse } from "@/lib/backendProxy";
 
-const BACKEND_API_URL = process.env.BACKEND_API_URL ?? "http://127.0.0.1:8000";
 
 export async function POST(request: NextRequest) {
   const body = await request.text();
 
   let response: Response;
   try {
-    response = await fetch(`${BACKEND_API_URL}/api/websites/verify-connection`, {
+    response = await authenticatedBackendFetch(`/api/websites/verify-connection`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body,

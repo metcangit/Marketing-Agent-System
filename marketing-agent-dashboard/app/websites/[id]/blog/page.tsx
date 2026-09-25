@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { apiGet, apiGetOrNull } from "@/lib/backend";
+import type { WebsiteDetail } from "@/lib/apiTypes";
 import BlogWorkspace from "./BlogWorkspace";
 
 export const dynamic = "force-dynamic";
@@ -15,15 +16,12 @@ export default async function WebsiteBlogPage({
     notFound();
   }
 
-  const website = await prisma.website.findUnique({ where: { id: websiteId } });
+  const website = await apiGetOrNull<WebsiteDetail>(`/websites/${websiteId}`);
   if (!website) {
     notFound();
   }
 
-  const drafts = await prisma.blogDraft.findMany({
-    where: { website_id: websiteId },
-    orderBy: { created_at: "desc" },
-  });
+  const drafts = await apiGet<unknown[]>(`/websites/${websiteId}/blog-drafts`);
 
   return (
     <BlogWorkspace

@@ -14,6 +14,7 @@ import {
   Square,
   X,
 } from "lucide-react";
+import IntegrationCredentialsForm from "@/components/IntegrationCredentialsForm";
 
 type ActivityType = "dm" | "comment" | "mention";
 type View = "overview" | ActivityType | "settings";
@@ -374,6 +375,7 @@ export default function TwitterWorkspace({
                 <dd className="mt-1 font-medium text-neutral-900 dark:text-neutral-100">Disabled</dd>
               </div>
             </dl>
+            <IntegrationCredentialsForm provider="twitter" />
           </section>
         ) : (
           <>

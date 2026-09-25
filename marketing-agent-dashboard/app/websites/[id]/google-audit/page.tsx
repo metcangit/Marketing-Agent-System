@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { apiGet, apiGetOrNull } from "@/lib/backend";
+import type { GoogleAudit, WebsiteDetail } from "@/lib/apiTypes";
 import GoogleAuditWorkspace from "./GoogleAuditWorkspace";
 
 export const dynamic = "force-dynamic";
@@ -16,18 +17,12 @@ export default async function WebsiteGoogleAuditPage({
     notFound();
   }
 
-  const website = await prisma.website.findUnique({
-    where: { id: websiteId },
-    include: { client: true },
-  });
+  const website = await apiGetOrNull<WebsiteDetail>(`/websites/${websiteId}`);
   if (!website) {
     notFound();
   }
 
-  const audits = await prisma.googleAudit.findMany({
-    where: { website_id: websiteId },
-    orderBy: { started_at: "desc" },
-  });
+  const audits = await apiGet<GoogleAudit[]>(`/websites/${websiteId}/google-audits`);
   const indexingAudits = audits.filter(
     (audit) =>
       !(

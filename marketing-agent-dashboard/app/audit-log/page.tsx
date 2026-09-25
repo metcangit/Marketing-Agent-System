@@ -1,4 +1,5 @@
-import { prisma } from "@/lib/prisma";
+import { apiGet } from "@/lib/backend";
+import type { AuditLogResponse } from "@/lib/apiTypes";
 
 export const dynamic = "force-dynamic";
 
@@ -10,19 +11,8 @@ export default async function AuditLogPage({
   const resolvedSearchParams = await searchParams;
   const agentFilter = resolvedSearchParams.agent_name?.trim() || undefined;
 
-  const [entries, agentNames] = await Promise.all([
-    prisma.auditLog.findMany({
-      where: agentFilter ? { agent_name: agentFilter } : undefined,
-      orderBy: { created_at: "desc" },
-      take: 100,
-      include: { client: true },
-    }),
-    prisma.auditLog.findMany({
-      distinct: ["agent_name"],
-      select: { agent_name: true },
-      orderBy: { agent_name: "asc" },
-    }),
-  ]);
+  const query = agentFilter ? `?agent_name=${encodeURIComponent(agentFilter)}` : "";
+  const { entries, agent_names: agentNames } = await apiGet<AuditLogResponse>(`/audit-log${query}`);
 
   return (
     <div>
@@ -36,9 +26,9 @@ export default async function AuditLogPage({
           className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm"
         >
           <option value="">All agents</option>
-          {agentNames.map((a) => (
-            <option key={a.agent_name} value={a.agent_name}>
-              {a.agent_name}
+          {agentNames.map((name) => (
+            <option key={name} value={name}>
+              {name}
             </option>
           ))}
         </select>
@@ -78,7 +68,7 @@ export default async function AuditLogPage({
                 </td>
                 <td className="px-4 py-3 text-neutral-600">{entry.approved_by ?? "—"}</td>
                 <td className="px-4 py-3 whitespace-nowrap text-neutral-500">
-                  {entry.created_at.toLocaleString()}
+                  {new Date(entry.created_at).toLocaleString()}
                 </td>
               </tr>
             ))}

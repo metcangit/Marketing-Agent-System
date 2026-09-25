@@ -1,12 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
-
-interface CompetitorGap {
-  domain: string;
-  frequency: number;
-  confirmed: boolean;
-}
+import { authenticatedBackendFetch } from "@/lib/backend";
+import { proxyBackendResponse } from "@/lib/backendProxy";
 
 export async function POST(
   request: NextRequest,
@@ -28,35 +22,10 @@ export async function POST(
     );
   }
 
-  const auditRun = await prisma.auditRun.findUnique({ where: { id } });
-  if (!auditRun) {
-    return NextResponse.json({ error: "Audit run not found" }, { status: 404 });
-  }
-
-  const gaps = Array.isArray(auditRun.competitor_gaps_json)
-    ? (auditRun.competitor_gaps_json as unknown as CompetitorGap[])
-    : [];
-
-  let found = false;
-  const updatedGaps = gaps.map((gap) => {
-    if (gap.domain === domain) {
-      found = true;
-      return { ...gap, confirmed };
-    }
-    return gap;
+  const response = await authenticatedBackendFetch(`/audit-runs/${id}/competitors`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ domain, confirmed }),
   });
-
-  if (!found) {
-    return NextResponse.json(
-      { error: "Domain not found in competitor_gaps" },
-      { status: 404 }
-    );
-  }
-
-  const updated = await prisma.auditRun.update({
-    where: { id },
-    data: { competitor_gaps_json: updatedGaps as unknown as Prisma.InputJsonValue },
-  });
-
-  return NextResponse.json(updated);
+  return proxyBackendResponse(response);
 }

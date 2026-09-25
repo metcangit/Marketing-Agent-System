@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.integrations import instagram_client
+from app.integration_credentials import load_tenant_credentials
 from app.models import InstagramAudit, Website
 from app.orchestrator.instagram_audit_runner import run_instagram_audit
 
@@ -70,7 +71,12 @@ def trigger_instagram_audit(
     if website is None:
         raise HTTPException(status_code=404, detail="Website not found")
 
-    account_id = request.instagram_account_id.strip() if request.instagram_account_id else None
+    _, metadata = load_tenant_credentials("instagram")
+    account_id = (
+        request.instagram_account_id.strip()
+        if request.instagram_account_id
+        else metadata.get("account_id") or None
+    )
     audit = InstagramAudit(
         website_id=website.id,
         instagram_account_id=account_id,
