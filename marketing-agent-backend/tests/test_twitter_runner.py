@@ -35,6 +35,23 @@ class TwitterAgentRunnerTest(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(activity["event_id"], "")
 
+    def test_mixed_enrichment_rows_compile_as_one_insert(self):
+        from sqlalchemy.dialects import postgresql
+        from sqlalchemy.dialects.postgresql import insert
+
+        from app.models import TwitterActivity
+
+        runner = TwitterAgentRunner()
+        runner._website_id = 3
+        runner._account_id = "owner"
+        tracked = runner._mention_activity({"id": "1", "text": "AWB 79034111647?"})
+        tracked.update({"tracking_status": "In Transit", "tracking_json": {"status": "x"}})
+        untracked = runner._dm_activity({"id": "2", "sender_id": "customer", "text": "hi"})
+
+        insert(TwitterActivity).values([tracked, untracked]).compile(
+            dialect=postgresql.dialect()
+        )
+
     async def test_poll_reads_and_stores_without_sending(self):
         runner = TwitterAgentRunner()
         runner._website_id = 3
@@ -83,7 +100,7 @@ class TwitterAgentRunnerTest(unittest.IsolatedAsyncioTestCase):
         db.execute.side_effect = [MagicMock(), MagicMock(rowcount=1)]
         db.execute.return_value.scalars.return_value = []
         analysis = MentionAnalysis(
-            intent="delivery complaint", confidence=0.92,
+            intent="delivery_complaint", confidence=0.92,
             awb_number="79034111647", courier=None,
         )
 
@@ -107,7 +124,7 @@ class TwitterAgentRunnerTest(unittest.IsolatedAsyncioTestCase):
             await runner._poll_once()
 
         get_replies.assert_awaited_once_with("shop", max_results=100)
-        stored = insert.call_args.args[0]
+        stored = insert.return_value.values.call_args.args[0]
         self.assertEqual(len(stored), 1)
         self.assertEqual(stored[0]["activity_type"], "comment")
         self.assertEqual(stored[0]["awb_number"], "79034111647")

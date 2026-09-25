@@ -1,7 +1,6 @@
 import unittest
 from unittest.mock import MagicMock, patch
 
-import httpx
 from fastapi import HTTPException
 
 from app.agents.twitter_mention_analyzer import MentionAnalysis, analyze_mention
@@ -40,22 +39,20 @@ class SampleShipmentApiTest(unittest.TestCase):
 
 
 class SampleShipmentIntegrationTest(unittest.IsolatedAsyncioTestCase):
-    async def test_client_calls_local_api(self):
-        async def handler(request: httpx.Request) -> httpx.Response:
-            self.assertEqual(request.url.path, "/api/shipments/79034111122")
-            return httpx.Response(200, json=shipment_by_awb("79034111122"))
-
-        real_client = httpx.AsyncClient
-
-        def client_factory(**kwargs):
-            return real_client(transport=httpx.MockTransport(handler), timeout=kwargs.get("timeout"))
-
+    async def test_client_reads_sample_data_without_http(self):
         with patch.object(shipment_tracking_client.settings, "shipment_tracking_api_url", None), patch(
-            "app.integrations.shipment_tracking_client.httpx.AsyncClient", side_effect=client_factory
-        ):
+            "app.integrations.shipment_tracking_client.httpx.AsyncClient"
+        ) as client:
             result = await shipment_tracking_client.track("79034111122")
 
+        client.assert_not_called()
         self.assertEqual(result["status"], "In transit")
+        self.assertEqual(result["data_source"], "sample")
+
+    async def test_client_reports_unknown_sample_awb(self):
+        with patch.object(shipment_tracking_client.settings, "shipment_tracking_api_url", None):
+            with self.assertRaisesRegex(shipment_tracking_client.ShipmentTrackingError, "not found"):
+                await shipment_tracking_client.track("12345678")
 
     async def test_mention_enrichment_stores_tracking_payload(self):
         runner = TwitterAgentRunner()

@@ -3,13 +3,11 @@
 import httpx
 
 from app.config import settings
+from app.integrations.sample_shipments import get_shipment
 
 
 class ShipmentTrackingError(Exception):
     pass
-
-
-SAMPLE_API_URL = "http://sample-api/api/shipments/{awb}"
 
 
 def is_configured() -> bool:
@@ -20,6 +18,14 @@ async def track(awb_number: str) -> dict:
     if not awb_number.isascii() or not awb_number.isdigit() or not 8 <= len(awb_number) <= 11:
         raise ShipmentTrackingError("AWB must be 8 to 11 digits.")
 
+    if not settings.shipment_tracking_api_url:
+        # Read the bundled sample data directly: routing through our own HTTP
+        # API would need a user session token, which a background poll lacks.
+        shipment = get_shipment(awb_number)
+        if shipment is None:
+            raise ShipmentTrackingError("AWB not found in shipment records.")
+        return {**shipment, "data_source": "sample"}
+
     headers = {"Accept": "application/json"}
     if settings.shipment_tracking_api_key:
         value = settings.shipment_tracking_api_key
@@ -27,18 +33,12 @@ async def track(awb_number: str) -> dict:
             value = f"{settings.shipment_tracking_auth_scheme} {value}"
         headers[settings.shipment_tracking_auth_header] = value
 
-    template = settings.shipment_tracking_api_url or SAMPLE_API_URL
+    template = settings.shipment_tracking_api_url
     if "{awb}" not in template:
         raise ShipmentTrackingError("Shipment tracking API URL must contain {awb}.")
     url = template.format(awb=awb_number)
     try:
-        if settings.shipment_tracking_api_url:
-            client = httpx.AsyncClient(timeout=15)
-        else:
-            from app.main import app
-
-            client = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), timeout=15)
-        async with client:
+        async with httpx.AsyncClient(timeout=15) as client:
             response = await client.get(url, headers=headers)
             response.raise_for_status()
             payload = response.json()

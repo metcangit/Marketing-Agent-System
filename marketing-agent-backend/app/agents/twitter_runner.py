@@ -15,6 +15,19 @@ from app.models import TwitterActivity
 # headroom for manual checks and avoid pinning the integration at zero remaining.
 POLL_INTERVAL_SECONDS = 65
 
+# A multi-row INSERT needs every row to carry the same keys, so rows start with
+# every analysis/tracking column set and enrichment only overwrites them.
+_ANALYSIS_DEFAULTS = {
+    "intent": None,
+    "intent_confidence": None,
+    "awb_number": None,
+    "courier": None,
+    "tracking_status": None,
+    "tracking_json": None,
+    "tracking_error": None,
+    "analyzed_at": None,
+}
+
 
 class TwitterAgentRunner:
     def __init__(self) -> None:
@@ -82,7 +95,13 @@ class TwitterAgentRunner:
         try:
             while True:
                 await asyncio.sleep(POLL_INTERVAL_SECONDS)
-                await self._poll_once()
+                try:
+                    await self._poll_once()
+                except Exception as exc:
+                    # Keep the monitor alive and surface the failure in status()
+                    # rather than letting the task die silently.
+                    self._last_polled_at = datetime.now(timezone.utc)
+                    self._last_error = f"Poll failed: {exc.__class__.__name__}: {exc}"
         except asyncio.CancelledError:
             raise
 
@@ -192,6 +211,7 @@ class TwitterAgentRunner:
             "text": (event.get("text") or "").strip(),
             "status": "stored",
             "occurred_at": self._parse_datetime(event.get("created_at")),
+            **_ANALYSIS_DEFAULTS,
         }
 
     def _mention_activity(self, post: dict) -> dict:
@@ -209,6 +229,7 @@ class TwitterAgentRunner:
             "text": (post.get("text") or "").strip(),
             "status": "stored",
             "occurred_at": self._parse_datetime(post.get("created_at")),
+            **_ANALYSIS_DEFAULTS,
         }
 
     @staticmethod
