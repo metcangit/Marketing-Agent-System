@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -24,7 +25,7 @@ export default function LoginPage() {
       setLoading(false);
       return;
     }
-    router.replace(payload.user.role === "admin" ? "/admin/users" : "/websites");
+    router.replace(["admin", "super_admin"].includes(payload.user.role) ? "/admin/users" : "/websites");
     router.refresh();
   }
 
@@ -41,6 +42,11 @@ export default function LoginPage() {
           Password
           <input name="password" type="password" required autoComplete="current-password" className="mt-2 w-full rounded-md border border-neutral-700 bg-[#0d0f12] px-3 py-2 text-sm" />
         </label>
+        <div className="mt-3 text-right">
+          <Link href="/forgot-password" className="text-xs text-blue-400 hover:text-blue-300">
+            Forgot password?
+          </Link>
+        </div>
         {error ? <p className="mt-4 text-sm text-red-400">{error}</p> : null}
         <button disabled={loading} className="mt-6 w-full rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50">
           {loading ? "Signing in..." : "Sign in"}

@@ -25,12 +25,12 @@ def main() -> None:
             email=email,
             full_name=args.name.strip(),
             password_hash=hash_password(password),
-            role="admin",
+            role="super_admin",
             tenant_schema=None,
         )
         db.add(user)
         db.commit()
-        print(f"Administrator created: {email}")
+        print(f"Super administrator created: {email}")
     finally:
         db.close()
 

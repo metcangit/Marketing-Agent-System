@@ -39,7 +39,7 @@ function getWebsiteLabel(url: string) {
   }
 }
 
-export default function SidebarNav({ websites, userEmail }: { websites: SidebarWebsite[]; userEmail: string }) {
+export default function SidebarNav({ websites, userEmail, agentKeys }: { websites: SidebarWebsite[]; userEmail: string; agentKeys: string[] }) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -69,17 +69,17 @@ export default function SidebarNav({ websites, userEmail }: { websites: SidebarW
   const twitterHref = selectedWebsite ? `/websites/${selectedWebsite.id}/twitter` : "/websites/new";
 
   const workflowItems = [
-    { href: overviewHref, label: "Overview", disabled: !selectedWebsite, icon: Gauge },
-    { href: `${blogHref}?view=new`, label: "New Blog", disabled: !selectedWebsite, icon: FilePlus2 },
-    { href: `${blogHref}?view=generated`, label: "Generated Blogs", disabled: !selectedWebsite, icon: Files },
-    { href: aiAuditHref, label: "AI Audit", disabled: !selectedWebsite, icon: Bot },
-    { href: googleAuditHref, label: "Google Audit", disabled: !selectedWebsite, icon: SearchCheck },
-    { href: brandAuditHref, label: "Content & Brand", disabled: !selectedWebsite, icon: ShieldCheck },
-    { href: instagramAuditHref, label: "Instagram", disabled: !selectedWebsite, icon: Camera },
-    { href: twitterHref, label: "X Agent", disabled: !selectedWebsite, icon: Activity },
-    { href: auditHref, label: "Audit Result", disabled: !selectedWebsite, icon: FileCheck2 },
-    { href: "/websites/new", label: "Add Website", disabled: false, icon: CirclePlus },
-  ];
+    { href: overviewHref, label: "Overview", disabled: !selectedWebsite, icon: Gauge, agentKey: null },
+    { href: `${blogHref}?view=new`, label: "New Blog", disabled: !selectedWebsite, icon: FilePlus2, agentKey: "blog_writer" },
+    { href: `${blogHref}?view=generated`, label: "Generated Blogs", disabled: !selectedWebsite, icon: Files, agentKey: "blog_writer" },
+    { href: aiAuditHref, label: "AI Audit", disabled: !selectedWebsite, icon: Bot, agentKey: "site_audit" },
+    { href: googleAuditHref, label: "Google Audit", disabled: !selectedWebsite, icon: SearchCheck, agentKey: "google_audit" },
+    { href: brandAuditHref, label: "Content & Brand", disabled: !selectedWebsite, icon: ShieldCheck, agentKey: "brand_competitor" },
+    { href: instagramAuditHref, label: "Instagram", disabled: !selectedWebsite, icon: Camera, agentKey: "instagram" },
+    { href: twitterHref, label: "X Agent", disabled: !selectedWebsite, icon: Activity, agentKey: "twitter" },
+    { href: auditHref, label: "Audit Result", disabled: !selectedWebsite, icon: FileCheck2, agentKey: "site_audit" },
+    { href: "/websites/new", label: "Add Website", disabled: false, icon: CirclePlus, agentKey: null },
+  ].filter((item) => item.agentKey === null || agentKeys.includes(item.agentKey));
 
   function isActive(href: string) {
     if (href.includes("?")) {

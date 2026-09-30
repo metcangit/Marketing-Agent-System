@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -52,6 +53,24 @@ class Settings(BaseSettings):
     openai_image_model: str = "gpt-image-1"  # dall-e-3 is not available on this account
 
     generated_image_dir: str = "storage/generated-images"
+
+    dashboard_url: str = "http://localhost:3000"
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("SMTP_USERNAME", "SMTP_USER"),
+    )
+    smtp_password: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("SMTP_PASSWORD", "SMTP_PASS"),
+    )
+    smtp_from_email: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("SMTP_FROM_EMAIL", "EMAIL_FROM"),
+    )
+    smtp_ssl: bool = False
+    smtp_starttls: bool = True
 
 
 settings = Settings()

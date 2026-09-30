@@ -12,7 +12,9 @@ from app.models.support_config import SupportConfig
 from app.models.twitter_post import TwitterPost
 from app.models.twitter_activity import TwitterActivity
 from app.models.website import Website
-from app.models.saas_user import AuthSession, SaasUser
+from app.models.saas_user import AuthSession, PasswordResetToken, SaasUser
+from app.models.tenant_agent import AgentUsageEvent, TenantAgentAssignment
+from app.models.subscription import SubscriptionPlan, SubscriptionPlanAgent, TenantSubscription
 
 __all__ = [
     "Client",
@@ -32,4 +34,10 @@ __all__ = [
     "TwitterActivity",
     "SaasUser",
     "AuthSession",
+    "PasswordResetToken",
+    "TenantAgentAssignment",
+    "AgentUsageEvent",
+    "SubscriptionPlan",
+    "SubscriptionPlanAgent",
+    "TenantSubscription",
 ]

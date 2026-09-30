@@ -13,12 +13,13 @@ interface CurrentUser {
 
 export default async function Sidebar() {
   const user = await apiGet<CurrentUser>("/auth/me");
-  if (user.role === "admin") {
+  if (["admin", "super_admin"].includes(user.role)) {
     return (
       <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-[#292c31] bg-[#111316] p-5">
-        <Link href="/admin/users" className="text-sm font-semibold text-white">Marketing Agent Admin</Link>
+        <Link href="/admin/users" className="text-sm font-semibold text-white">{user.role === "super_admin" ? "Marketing Agent Super Admin" : "Marketing Agent Admin"}</Link>
         <nav className="mt-8">
           <Link href="/admin/users" className="block rounded-md bg-blue-600/15 px-3 py-2 text-sm text-blue-300">Users</Link>
+          {user.role === "super_admin" ? <Link href="/admin/plans" className="mt-1 block rounded-md px-3 py-2 text-sm text-neutral-400 hover:bg-white/5 hover:text-white">Plans</Link> : null}
         </nav>
         <div className="flex-1" />
         <p className="mb-3 truncate text-xs text-neutral-500">{user.email}</p>
@@ -26,7 +27,10 @@ export default async function Sidebar() {
       </aside>
     );
   }
-  const websites = await apiGet<WebsiteDetail[]>("/websites");
+  const [websites, agentKeys] = await Promise.all([
+    apiGet<WebsiteDetail[]>("/websites"),
+    apiGet<string[]>("/auth/agents"),
+  ]);
 
   const mappedWebsites = websites.map((website) => ({
     id: website.id,
@@ -41,7 +45,7 @@ export default async function Sidebar() {
   // `next build` fails prerendering that page.
   return (
     <Suspense fallback={<aside className="h-screen w-64 shrink-0 border-r border-[#292c31] bg-[#111316]" />}>
-      <SidebarNav websites={mappedWebsites} userEmail={user.email} />
+      <SidebarNav websites={mappedWebsites} userEmail={user.email} agentKeys={agentKeys} />
     </Suspense>
   );
 }
