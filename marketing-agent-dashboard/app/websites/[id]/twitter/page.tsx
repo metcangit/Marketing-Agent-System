@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { apiGet, apiGetOrNull } from "@/lib/backend";
 import type { WebsiteDetail } from "@/lib/apiTypes";
 import TwitterWorkspace from "./TwitterWorkspace";
@@ -25,8 +25,8 @@ export default async function WebsiteTwitterPage({
   let activities: unknown[] = [];
   try {
     activities = await apiGet<unknown[]>(`/websites/${websiteId}/twitter-activities`);
-  } catch {
-    activities = [];
+  } catch (error) {
+    unstable_rethrow(error);
   }
 
   return (

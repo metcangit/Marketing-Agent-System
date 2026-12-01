@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchAgentApi } from "@/lib/fetchAgentApi";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
@@ -170,7 +171,7 @@ export default function BlogWorkspace({
     setError(null);
     setStatus("Generating blog draft. This can take a bit...");
     try {
-      const res = await fetch(`/api/websites/${websiteId}/generate-blog`, {
+      const res = await fetchAgentApi(`/api/websites/${websiteId}/generate-blog`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -205,7 +206,7 @@ export default function BlogWorkspace({
     setActionPending(action);
     setError(null);
     try {
-      const res = await fetch(`/api/blog-drafts/${selected.id}/${action}`, { method: "POST" });
+      const res = await fetchAgentApi(`/api/blog-drafts/${selected.id}/${action}`, { method: "POST" });
       const data = await readJson(res);
       if (!res.ok) {
         throw new Error(typeof data.detail === "string" ? data.detail : `Failed to ${action}`);

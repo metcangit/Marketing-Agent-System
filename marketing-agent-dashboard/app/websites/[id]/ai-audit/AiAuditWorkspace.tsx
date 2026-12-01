@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchAgentApi } from "@/lib/fetchAgentApi";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -55,7 +56,7 @@ export default function AiAuditWorkspace({
     setPending(true);
     setError(null);
     try {
-      const res = await fetch(`/api/websites/${websiteId}/audit`, {
+      const res = await fetchAgentApi(`/api/websites/${websiteId}/audit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SubscriptionExpiredDialog from "@/components/SubscriptionExpiredDialog";
 import { apiGet } from "@/lib/backend";
 import type { WebsiteDetail } from "@/lib/apiTypes";
 import StartAuditButton from "./StartAuditButton";
@@ -11,11 +12,17 @@ const STATUS_STYLES: Record<string, string> = {
   disconnected: "bg-neutral-100 text-neutral-600",
 };
 
-export default async function WebsitesPage() {
+export default async function WebsitesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ subscription?: string | string[] }>;
+}) {
+  const { subscription } = await searchParams;
   const websites = await apiGet<WebsiteDetail[]>("/websites");
 
   return (
     <div>
+      {subscription === "expired" && <SubscriptionExpiredDialog />}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-lg font-semibold text-neutral-900">Websites</h1>

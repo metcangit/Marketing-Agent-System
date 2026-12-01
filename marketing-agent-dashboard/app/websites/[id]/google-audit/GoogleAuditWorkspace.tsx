@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchAgentApi } from "@/lib/fetchAgentApi";
 import { useEffect, useRef, useState } from "react";
 import AgentIntroCard from "@/components/AgentIntroCard";
 import AuditProgressAnimation from "@/components/AuditProgressAnimation";
@@ -129,7 +130,7 @@ export default function GoogleAuditWorkspace({
   function pollAudit(id: number) {
     if (pollRef.current) clearInterval(pollRef.current);
     pollRef.current = setInterval(async () => {
-      const res = await fetch(`/api/google-audits/${id}`);
+      const res = await fetchAgentApi(`/api/google-audits/${id}`);
       if (!res.ok) return;
       const data = (await res.json()) as GoogleAuditItem;
       setAudits((prev) => {
@@ -146,7 +147,7 @@ export default function GoogleAuditWorkspace({
     setStarting(true);
     setError(null);
     try {
-      const res = await fetch(`/api/websites/${websiteId}/google-audit`, { method: "POST" });
+      const res = await fetchAgentApi(`/api/websites/${websiteId}/google-audit`, { method: "POST" });
       const data = await res.json();
       if (!res.ok) {
         throw new Error(typeof data.detail === "string" ? data.detail : "Failed to start audit");

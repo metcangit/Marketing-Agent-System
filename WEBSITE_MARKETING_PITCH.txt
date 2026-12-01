@@ -1,0 +1,62 @@
+MARKETING AGENT SYSTEM
+Find what’s holding your website back and decide what to fix or publish next.
+
+30-SECOND PITCH
+
+Your website, search presence, and customer conversations can tell you where
+to invest next, but those clues are scattered across tools and channels. The
+Marketing Agent System brings them into one dashboard. Specialized agents
+check your site for technical issues, show how competitors position themselves,
+find questions customers are asking, and help turn those questions into content
+your team can review and publish. You spend less time gathering information and
+more time making improvements customers can see.
+
+HOW EACH AGENT HELPS YOUR WEBSITE
+
+- AI Website Audit reviews content, links, images, and performance. It gives
+  your team a prioritized list of issues, such as broken links, missing image
+  descriptions, or thin pages, so you know where to start.
+- Google Search & Indexing Audit checks sitemaps, robots.txt, canonical tags,
+  and noindex directives. It helps uncover settings that may keep important
+  pages from appearing in search.
+- Content & Brand Audit compares your positioning and keyword coverage with
+  relevant competitors. It helps you spot where your offer needs a clearer
+  explanation or where competitors cover topics you’ve missed.
+- Blog Writer creates an article draft and SEO metadata based on your topic,
+  audience, keywords, and tone. Your team can review the draft and publish from
+  the dashboard when WordPress is connected, or copy the HTML into another CMS.
+- Instagram Audit reviews engagement, captions, comments, and direct messages
+  on a connected professional account. It flags messages that need attention
+  and suggests replies your team can review.
+- X (Twitter) Agent monitors mentions, replies, and direct messages on a
+  connected account. It gathers feedback and support questions your team can
+  use to improve product pages or FAQs.
+- Reddit Search finds discussions related to your brand, domain, or keywords.
+  Your team can use those conversations to learn how customers describe their
+  problems and find topics worth covering on your website.
+
+HOW THE AGENTS WORK TOGETHER
+
+Imagine a home services company wants more quote requests. The Google audit
+finds a service page marked noindex. The competitor audit shows that local
+rivals explain their pricing more clearly, and Reddit surfaces questions about
+what a quote includes. The team can fix the page’s indexing settings, use those
+questions to brief the Blog Writer, and publish a reviewed guide that links to
+the quote form. Each agent supplies a different piece of evidence for the same
+website goal.
+
+WHAT THIS MEANS FOR OWNERS AND AGENCIES
+
+Website owners get a clearer list of fixes and content ideas. Agencies can use
+the same audit and publishing process across client sites, with reports and
+drafts organized by website. The team decides which fixes to make and what to
+publish. Social and publishing features depend on the integrations connected
+for each site.
+
+PILOT PROPOSAL
+
+Start with one website and one goal, such as more qualified quote requests.
+Run the site, indexing, and competitor audits. Pick one issue to fix and one
+customer question to answer with a reviewed article. Then use your analytics
+and Search Console to track the metrics that matter, such as search impressions
+for the updated page and completed quote forms.

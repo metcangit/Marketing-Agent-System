@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchAgentApi } from "@/lib/fetchAgentApi";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import AgentIntroCard from "@/components/AgentIntroCard";
@@ -161,7 +162,7 @@ export default function InstagramAuditWorkspace({
   function pollAudit(id: number) {
     if (pollRef.current) clearInterval(pollRef.current);
     pollRef.current = setInterval(async () => {
-      const res = await fetch(`/api/instagram-audits/${id}`);
+      const res = await fetchAgentApi(`/api/instagram-audits/${id}`);
       if (!res.ok) return;
       const data = (await res.json()) as InstagramAuditItem;
       setAudits((prev) => {
@@ -179,7 +180,7 @@ export default function InstagramAuditWorkspace({
     setError(null);
     setActionStatus(null);
     try {
-      const res = await fetch(`/api/websites/${websiteId}/instagram-audit`, {
+      const res = await fetchAgentApi(`/api/websites/${websiteId}/instagram-audit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ instagram_account_id: accountId }),
@@ -204,7 +205,7 @@ export default function InstagramAuditWorkspace({
     const reply = message.suggested_reply;
     if (!recipientId || !reply) return;
     setActionStatus("Sending reply...");
-    const res = await fetch("/api/instagram-audits/reply", {
+    const res = await fetchAgentApi("/api/instagram-audits/reply", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ recipient_id: recipientId, message: reply }),
@@ -215,7 +216,7 @@ export default function InstagramAuditWorkspace({
   async function hideComment(comment: InstagramComment) {
     if (!comment.id) return;
     setActionStatus("Flagging comment...");
-    const res = await fetch("/api/instagram-audits/flag-comment", {
+    const res = await fetchAgentApi("/api/instagram-audits/flag-comment", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ comment_id: comment.id, hide: true }),

@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchAgentApi } from "@/lib/fetchAgentApi";
 import { useEffect, useRef, useState } from "react";
 import AgentIntroCard from "@/components/AgentIntroCard";
 import AuditProgressAnimation from "@/components/AuditProgressAnimation";
@@ -115,7 +116,7 @@ export default function AuditRunWorkspace({
     if (auditRun.status !== "pending" && auditRun.status !== "running") return;
 
     pollRef.current = setInterval(async () => {
-      const res = await fetch(`/api/audits/${auditRun.id}`);
+      const res = await fetchAgentApi(`/api/audits/${auditRun.id}`);
       if (!res.ok) return;
       const data = (await res.json()) as AuditRunData;
       setAuditRun(data);

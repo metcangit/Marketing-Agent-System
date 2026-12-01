@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchAgentApi } from "@/lib/fetchAgentApi";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AtSign,
@@ -171,8 +172,8 @@ export default function TwitterWorkspace({
     async function refresh() {
       try {
         const [statusResponse, activitiesResponse] = await Promise.all([
-          fetch(`/api/websites/${websiteId}/twitter-agent`, { cache: "no-store" }),
-          fetch(`/api/websites/${websiteId}/twitter-activities`, { cache: "no-store" }),
+          fetchAgentApi(`/api/websites/${websiteId}/twitter-agent`, { cache: "no-store" }),
+          fetchAgentApi(`/api/websites/${websiteId}/twitter-activities`, { cache: "no-store" }),
         ]);
         const [statusData, activitiesData] = await Promise.all([
           readJson(statusResponse),
@@ -219,7 +220,7 @@ export default function TwitterWorkspace({
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`/api/websites/${websiteId}/twitter-agent?action=${action}`, {
+      const response = await fetchAgentApi(`/api/websites/${websiteId}/twitter-agent?action=${action}`, {
         method: "POST",
       });
       const data = await readJson(response);
@@ -240,7 +241,7 @@ export default function TwitterWorkspace({
     setRefreshingTracking(true);
     setTrackingRefreshError(null);
     try {
-      const response = await fetch(
+      const response = await fetchAgentApi(
         `/api/websites/${websiteId}/twitter-activities/${activityId}/refresh-tracking`,
         { method: "POST" }
       );

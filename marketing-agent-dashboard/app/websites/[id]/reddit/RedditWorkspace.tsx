@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchAgentApi } from "@/lib/fetchAgentApi";
 import { useState } from "react";
 
 interface RedditPostItem {
@@ -58,7 +59,7 @@ export default function RedditWorkspace({
     setError(null);
     setStatus("Searching Reddit - this can take a moment...");
     try {
-      const res = await fetch(`/api/websites/${websiteId}/reddit-search`, {
+      const res = await fetchAgentApi(`/api/websites/${websiteId}/reddit-search`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

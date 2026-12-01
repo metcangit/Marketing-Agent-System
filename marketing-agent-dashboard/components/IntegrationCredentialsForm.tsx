@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchAgentApi } from "@/lib/fetchAgentApi";
 import { FormEvent, useEffect, useState } from "react";
 import { Save } from "lucide-react";
 
@@ -26,7 +27,7 @@ export default function IntegrationCredentialsForm({ provider }: { provider: Pro
   const fields = provider === "twitter" ? TWITTER_FIELDS : INSTAGRAM_FIELDS;
 
   useEffect(() => {
-    fetch(`/api/integrations/${provider}`)
+    fetchAgentApi(`/api/integrations/${provider}`)
       .then((response) => response.json())
       .then((payload) => setStatus(payload))
       .catch(() => setMessage("Could not load credentials status."));
@@ -38,7 +39,7 @@ export default function IntegrationCredentialsForm({ provider }: { provider: Pro
     setMessage("");
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
-    const response = await fetch(`/api/integrations/${provider}`, {
+    const response = await fetchAgentApi(`/api/integrations/${provider}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),

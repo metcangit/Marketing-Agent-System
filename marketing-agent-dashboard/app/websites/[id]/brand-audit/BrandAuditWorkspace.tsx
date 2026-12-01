@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchAgentApi } from "@/lib/fetchAgentApi";
 import { useEffect, useRef, useState } from "react";
 import AgentIntroCard from "@/components/AgentIntroCard";
 import AuditProgressAnimation from "@/components/AuditProgressAnimation";
@@ -140,7 +141,7 @@ export default function BrandAuditWorkspace({
   function pollAudit(id: number) {
     if (pollRef.current) clearInterval(pollRef.current);
     pollRef.current = setInterval(async () => {
-      const res = await fetch(`/api/brand-competitor-audits/${id}`);
+      const res = await fetchAgentApi(`/api/brand-competitor-audits/${id}`);
       if (!res.ok) return;
       const data = (await res.json()) as BrandAuditItem;
       setAudits((prev) => {
@@ -161,7 +162,7 @@ export default function BrandAuditWorkspace({
         .split(",")
         .map((keyword) => keyword.trim())
         .filter(Boolean);
-      const res = await fetch(`/api/websites/${websiteId}/brand-competitor-audit`, {
+      const res = await fetchAgentApi(`/api/websites/${websiteId}/brand-competitor-audit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ target_keywords: targetKeywords }),
