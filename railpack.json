@@ -3,5 +3,37 @@
   "packages": {
     "node": "22",
     "python": "3.12"
+  },
+  "steps": {
+    "install": {
+      "inputs": [{ "step": "packages:mise" }],
+      "commands": [
+        { "src": ".", "dest": "." },
+        "python3 -m venv --copies marketing-agent-backend/.venv",
+        "marketing-agent-backend/.venv/bin/python -m pip install -r marketing-agent-backend/requirements.txt",
+        "npm --prefix marketing-agent-dashboard ci --include=dev"
+      ]
+    },
+    "build": {
+      "inputs": [{ "step": "install" }],
+      "commands": ["npm --prefix marketing-agent-dashboard run build"]
+    }
+  },
+  "deploy": {
+    "inputs": [
+      {
+        "step": "packages:mise",
+        "include": [
+          "/mise/shims",
+          "/mise/installs",
+          "/usr/local/bin/mise",
+          "/etc/mise/config.toml",
+          "/root/.local/state/mise"
+        ]
+      },
+      { "step": "build", "include": ["."] }
+    ],
+    "paths": ["/mise/shims"],
+    "startCommand": "cd marketing-agent-backend && .venv/bin/python -m alembic upgrade head && .venv/bin/python -m scripts.migrate_tenants && cd .. && exec marketing-agent-backend/.venv/bin/python run.py --production"
   }
 }
