@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { isTwitterEmbedTarget } from "@/lib/sessionCookies";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -14,7 +15,12 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
     const form = new FormData(event.currentTarget);
-    const response = await fetch("/api/auth/login", {
+    const next = new URLSearchParams(window.location.search).get("next");
+    const loginUrl = new URL("/api/auth/login", window.location.origin);
+    if (window.self !== window.top && isTwitterEmbedTarget(next)) {
+      loginUrl.searchParams.set("next", next);
+    }
+    const response = await fetch(loginUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
@@ -25,8 +31,7 @@ export default function LoginPage() {
       setLoading(false);
       return;
     }
-    const next = new URLSearchParams(window.location.search).get("next");
-    if (next && /^\/websites\/\d+\/twitter\?embed=1$/.test(next)) {
+    if (isTwitterEmbedTarget(next)) {
       router.replace(next);
     } else {
       router.replace(["admin", "super_admin"].includes(payload.user.role) ? "/admin/users" : "/websites");

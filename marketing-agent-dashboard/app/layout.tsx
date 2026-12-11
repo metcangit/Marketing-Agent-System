@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import Sidebar from "@/components/Sidebar";
+import { dashboardSessionCookie } from "@/lib/sessionCookies";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,7 +14,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const authenticated = Boolean((await cookies()).get("saas_session")?.value);
+  const authenticated = Boolean((await cookies()).get(dashboardSessionCookie.name)?.value);
   const embedded = (await headers()).get("x-x-agent-embed") === "1";
   return (
     <html lang="en" className="dark" suppressHydrationWarning>

@@ -19,19 +19,21 @@ export default async function WebsiteTwitterPage({
     notFound();
   }
 
-  const website = await apiGetOrNull<WebsiteDetail>(`/websites/${websiteId}`);
+  const embedded = (await searchParams).embed === "1";
+  const loginUrl = embedded
+    ? `/login?${new URLSearchParams({ next: `/websites/${websiteId}/twitter?embed=1` })}`
+    : "/login";
+  const website = await apiGetOrNull<WebsiteDetail>(`/websites/${websiteId}`, loginUrl);
   if (!website) {
     notFound();
   }
 
   let activities: unknown[] = [];
   try {
-    activities = await apiGet<unknown[]>(`/websites/${websiteId}/twitter-activities`);
+    activities = await apiGet<unknown[]>(`/websites/${websiteId}/twitter-activities`, loginUrl);
   } catch (error) {
     unstable_rethrow(error);
   }
-
-  const embedded = (await searchParams).embed === "1";
 
   return (
     <div>
