@@ -8,8 +8,10 @@ export const dynamic = "force-dynamic";
 
 export default async function WebsiteTwitterPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ embed?: string | string[] }>;
 }) {
   const { id } = await params;
   const websiteId = Number(id);
@@ -29,16 +31,19 @@ export default async function WebsiteTwitterPage({
     unstable_rethrow(error);
   }
 
+  const embedded = (await searchParams).embed === "1";
+
   return (
     <div>
-      <p className="text-sm text-neutral-500 dark:text-neutral-400">
+      {!embedded && <p className="text-sm text-neutral-500 dark:text-neutral-400">
         <Link href={`/websites/${websiteId}`} className="hover:underline">
           ← Back to {website.url}
         </Link>
-      </p>
-      <div className="mt-4">
+      </p>}
+      <div className={embedded ? undefined : "mt-4"}>
         <TwitterWorkspace
           websiteId={websiteId}
+          embedded={embedded}
           initialActivities={JSON.parse(JSON.stringify(activities))}
         />
       </div>

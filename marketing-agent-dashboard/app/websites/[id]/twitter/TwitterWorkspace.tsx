@@ -140,9 +140,11 @@ async function readJson(response: Response) {
 export default function TwitterWorkspace({
   websiteId,
   initialActivities,
+  embedded,
 }: {
   websiteId: number;
   initialActivities: TwitterActivityItem[];
+  embedded: boolean;
 }) {
   const [view, setView] = useState<View>("overview");
   const [activities, setActivities] = useState(initialActivities);
@@ -276,13 +278,13 @@ export default function TwitterWorkspace({
   const title = navigation.find((item) => item.id === view)?.label || "Overview";
 
   return (
-    <div className="grid min-h-[680px] gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+    <div className={`grid min-h-[680px] gap-6 ${embedded ? "" : "lg:grid-cols-[220px_minmax(0,1fr)]"}`}>
       <aside className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
         <div className="flex h-full flex-col">
           <div className="px-3 py-3 text-lg font-semibold text-neutral-950 dark:text-neutral-100">
             X Agent
           </div>
-          <nav className="mt-3 flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
+          <nav className={`mt-3 flex gap-2 overflow-x-auto ${embedded ? "" : "lg:flex-col lg:overflow-visible"}`}>
             {navigation.map((item) => {
               const Icon = item.icon;
               const selected = view === item.id;
@@ -291,7 +293,7 @@ export default function TwitterWorkspace({
                   key={item.id}
                   type="button"
                   onClick={() => setView(item.id)}
-                  className={`flex min-h-11 shrink-0 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors lg:w-full ${
+                  className={`flex min-h-11 shrink-0 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors ${embedded ? "" : "lg:w-full"} ${
                     selected
                       ? "bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300"
                       : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-900"
@@ -303,11 +305,11 @@ export default function TwitterWorkspace({
               );
             })}
           </nav>
-          <div className="mt-auto hidden px-3 pb-2 pt-8 text-xs leading-5 text-neutral-400 lg:block">
+          {!embedded && <div className="mt-auto hidden px-3 pb-2 pt-8 text-xs leading-5 text-neutral-400 lg:block">
             Read-only mode
             <br />
             No automatic replies
-          </div>
+          </div>}
         </div>
       </aside>
 

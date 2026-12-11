@@ -25,7 +25,12 @@ export default function LoginPage() {
       setLoading(false);
       return;
     }
-    router.replace(["admin", "super_admin"].includes(payload.user.role) ? "/admin/users" : "/websites");
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (next && /^\/websites\/\d+\/twitter\?embed=1$/.test(next)) {
+      router.replace(next);
+    } else {
+      router.replace(["admin", "super_admin"].includes(payload.user.role) ? "/admin/users" : "/websites");
+    }
     router.refresh();
   }
 
